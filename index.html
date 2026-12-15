@@ -2,10 +2,14 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СЕКТОР-09 // ЭВОЛЮЦИЯ И ЗВУК</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>СЕКТОР-09 // ЭВОЛЮЦИЯ</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            user-select: none; -webkit-user-select: none;
+            touch-action: none;
+        }
         body {
             background: #030406;
             color: #e4e4e4;
@@ -63,13 +67,13 @@
             box-shadow: 0 0 12px #2ed573;
         }
         .hud-box {
-            position: absolute; padding: 12px 16px;
+            position: absolute; padding: 10px 14px;
             background: rgba(6, 9, 13, 0.8);
             border: 1px solid rgba(255,255,255,0.16);
             backdrop-filter: blur(4px);
         }
-        #obj-box { top: 20px; left: 20px; border-left: 3px solid #2ed573; }
-        #cam-rec { top: 20px; right: 20px; border-right: 3px solid #ff4757; text-align: right; font-size: 13px; }
+        #obj-box { top: 16px; left: 16px; border-left: 3px solid #2ed573; }
+        #cam-rec { top: 16px; right: 16px; border-right: 3px solid #ff4757; text-align: right; font-size: 13px; }
         .rec-dot {
             display: inline-block; width: 9px; height: 9px; border-radius: 50%;
             background: #ff4757; margin-right: 6px; animation: blink 1s infinite;
@@ -83,51 +87,124 @@
         }
         #evo-badge { border: 1px solid rgba(255, 71, 87, 0.4); color: #ff6b81; margin-left: 4px; }
 
-        #bars-box { bottom: 20px; left: 20px; width: 285px; }
-        .bar-label { font-size: 11px; color: #bbc; margin-bottom: 4px; display: flex; justify-content: space-between; }
-        .bar-track { width: 100%; height: 7px; background: rgba(255,255,255,0.15); margin-bottom: 10px; overflow: hidden; }
+        .hud-top-actions {
+            margin-top: 8px; display: flex; gap: 6px; justify-content: flex-end;
+            pointer-events: auto;
+        }
+        .mini-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.28);
+            color: #e4e4e4; font-family: inherit; font-size: 11px; padding: 4px 9px;
+            cursor: pointer;
+        }
+        .mini-btn:active { background: #ff4757; color: #000; }
+
+        #bars-box { bottom: 16px; left: 16px; width: 265px; transition: bottom 0.2s; }
+        .bar-label { font-size: 10px; color: #bbc; margin-bottom: 3px; display: flex; justify-content: space-between; }
+        .bar-track { width: 100%; height: 6px; background: rgba(255,255,255,0.15); margin-bottom: 8px; overflow: hidden; }
         .bar-fill { height: 100%; transition: width 0.1s; }
         #battery-fill { background: #ffd32a; width: 100%; }
         #stamina-fill { background: #4bcffa; width: 100%; }
         #noise-fill { background: #ff6b81; width: 0%; }
 
         #controls-hint {
-            position: absolute; bottom: 20px; right: 20px;
+            position: absolute; bottom: 16px; right: 16px;
             font-size: 11px; color: rgba(200,210,220,0.65); text-align: right; line-height: 1.6;
         }
 
         #prompt-msg {
-            position: absolute; bottom: 22%; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 24%; left: 50%; transform: translateX(-50%);
             padding: 9px 20px; background: rgba(0,0,0,0.88);
             border: 1px solid #2ed573; color: #2ed573; font-size: 14px;
             letter-spacing: 1px; display: none;
         }
         #alert-msg {
             position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
-            color: #ff6b81; font-size: 16px; font-weight: bold; letter-spacing: 2px;
+            color: #ff6b81; font-size: 15px; font-weight: bold; letter-spacing: 2px;
             text-shadow: 0 0 12px #000, 0 0 10px #ff0000; opacity: 0; transition: opacity 0.3s;
-            text-align: center;
+            text-align: center; width: 90%;
         }
+
+        /* СЕНСОРНОЕ УПРАВЛЕНИЕ (ТАЧСКРИН) */
+        #touch-controls {
+            position: fixed; inset: 0; z-index: 15; display: none; pointer-events: none;
+        }
+        #touch-look-zone {
+            position: absolute; top: 0; right: 0; width: 55%; height: 100%;
+            pointer-events: auto;
+        }
+        #joy-zone {
+            position: absolute; bottom: 24px; left: 24px;
+            width: 140px; height: 140px; pointer-events: auto;
+        }
+        #joy-base {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            position: relative;
+        }
+        #joy-stick {
+            width: 54px; height: 54px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            transition: background 0.1s;
+        }
+        #joy-stick.sprinting {
+            background: rgba(255, 71, 87, 0.55);
+            border-color: #ff4757;
+            box-shadow: 0 0 14px rgba(255, 71, 87, 0.7);
+        }
+
+        #touch-buttons {
+            position: absolute; bottom: 24px; right: 24px;
+            display: grid; grid-template-columns: repeat(2, 66px); gap: 12px;
+            pointer-events: auto;
+        }
+        .t-btn {
+            width: 66px; height: 66px; border-radius: 50%;
+            background: rgba(10, 14, 20, 0.72);
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            color: #fff; font-family: inherit; font-size: 11px; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; line-height: 1.2;
+        }
+        .t-btn:active, .t-btn.active {
+            background: rgba(255, 71, 87, 0.45);
+            border-color: #ff4757;
+            transform: scale(0.94);
+        }
+        #t-use { border-color: #2ed573; color: #2ed573; }
+        #t-use.highlight {
+            background: rgba(46, 213, 115, 0.35);
+            box-shadow: 0 0 18px rgba(46, 213, 115, 0.7);
+        }
+        #t-uv { border-color: #4bcffa; color: #4bcffa; }
+        #t-flash.active { border-color: #ffd32a; color: #ffd32a; background: rgba(255, 211, 42, 0.22); }
+        #t-crouch.active { border-color: #2ed573; color: #2ed573; background: rgba(46, 213, 115, 0.22); }
+
+        body.touch-mode #bars-box { bottom: 180px; width: 220px; padding: 8px 10px; }
+        body.touch-mode #controls-hint { display: none; }
 
         /* Экраны меню / паузы / финала */
         .screen {
             position: fixed; inset: 0; z-index: 60;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             background: radial-gradient(circle at center, #111620 0%, #030406 88%);
-            text-align: center; padding: 20px;
+            text-align: center; padding: 16px; overflow-y: auto;
         }
         .screen h1 {
-            font-size: clamp(32px, 5vw, 54px); letter-spacing: 6px;
+            font-size: clamp(28px, 5vw, 52px); letter-spacing: 6px;
             color: #fff; text-shadow: 0 0 22px rgba(255, 50, 50, 0.75);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
-        .screen p { max-width: 640px; line-height: 1.55; color: #b8c2cc; margin-bottom: 18px; font-size: 14px; }
+        .screen p { max-width: 640px; line-height: 1.5; color: #b8c2cc; margin-bottom: 14px; font-size: 13px; }
 
         .diff-selector {
-            display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;
+            display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center;
         }
         .diff-card {
-            width: 195px; padding: 12px 14px; text-align: left;
+            width: 185px; padding: 10px 12px; text-align: left;
             background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.16);
             cursor: pointer; transition: 0.2s;
         }
@@ -144,22 +221,22 @@
             border-color: #ff1e1e; background: rgba(255, 0, 0, 0.24);
             box-shadow: 0 0 22px rgba(255, 0, 0, 0.5);
         }
-        .diff-title { font-weight: bold; font-size: 14px; letter-spacing: 1px; margin-bottom: 5px; color: #fff; }
-        .diff-desc { font-size: 11px; color: #9aa6b2; line-height: 1.4; }
+        .diff-title { font-weight: bold; font-size: 13px; letter-spacing: 1px; margin-bottom: 4px; color: #fff; }
+        .diff-desc { font-size: 11px; color: #9aa6b2; line-height: 1.35; }
 
         .controls-grid {
-            display: grid; grid-template-columns: repeat(2, auto); gap: 7px 26px;
+            display: grid; grid-template-columns: repeat(2, auto); gap: 6px 22px;
             text-align: left; background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.14); padding: 14px 22px; margin-bottom: 22px;
-            font-size: 12px; color: #d0d8e0;
+            border: 1px solid rgba(255,255,255,0.14); padding: 12px 18px; margin-bottom: 18px;
+            font-size: 11px; color: #d0d8e0;
         }
         .key { color: #ff6b81; font-weight: bold; }
         .btn {
-            padding: 14px 40px; font-size: 15px; font-family: inherit; letter-spacing: 3px;
+            padding: 13px 36px; font-size: 15px; font-family: inherit; letter-spacing: 3px;
             background: rgba(255, 71, 87, 0.14); color: #fff; border: 1px solid #ff4757;
-            cursor: pointer; transition: 0.25s; text-transform: uppercase; margin: 6px;
+            cursor: pointer; transition: 0.25s; text-transform: uppercase; margin: 5px;
         }
-        .btn:hover { background: #ff4757; color: #000; box-shadow: 0 0 25px rgba(255,71,87,0.7); }
+        .btn:hover, .btn:active { background: #ff4757; color: #000; box-shadow: 0 0 25px rgba(255,71,87,0.7); }
         #death-screen, #win-screen, #pause-screen { display: none; }
     </style>
 </head>
@@ -178,12 +255,12 @@
 <!-- Меню старта -->
 <div id="start-screen" class="screen">
     <h1>СЕКТОР-09</h1>
-    <p>Играйте со <b>звуком</b>: когда Существо ищет след, оно щёлкает челюстями и принюхивается. Соберите <b>4 чёрных ящика</b> и доберитесь до лифта.</p>
+    <p>Играйте со <b>звуком</b>: Существо рычит при охоте и щёлкает челюстями при поиске следа. Поддерживается <b>клавиатура + мышь</b> и <b>тачскрин</b>.</p>
 
     <div class="diff-selector" id="diff-selector">
         <div class="diff-card" data-diff="easy">
             <div class="diff-title" style="color:#2ed573;">I. СТАЖЁР</div>
-            <div class="diff-desc">Медленный патруль, долгий стан от вспышки (3.5с), слабый слух.</div>
+            <div class="diff-desc">Медленный патруль, долгий стан (3.5с), слабый слух.</div>
         </div>
         <div class="diff-card active" data-diff="normal">
             <div class="diff-title" style="color:#ffd32a;">II. ОПЕРАТИВНИК</div>
@@ -191,19 +268,17 @@
         </div>
         <div class="diff-card" data-diff="nightmare">
             <div class="diff-title" style="color:#ff3838;">III. КОШМАР</div>
-            <div class="diff-desc">Высокая скорость, чуткий слух, короткий стан (1.5с), стартовая мутация.</div>
+            <div class="diff-desc">Высокая скорость, чуткий слух, короткий стан (1.5с).</div>
         </div>
     </div>
 
     <div class="controls-grid">
-        <div><span class="key">W A S D</span> — Движение</div>
-        <div><span class="key">МЫШЬ / ← →</span> — Обзор</div>
-        <div><span class="key">SHIFT</span> — Бег (шумно!)</div>
-        <div><span class="key">C / CTRL</span> — Присед (бесшумно)</div>
-        <div><span class="key">F</span> — Фонарик</div>
-        <div><span class="key">ПКМ / SPACE</span> — УФ-вспышка (-30% бат.)</div>
-        <div><span class="key">E</span> — Подобрать</div>
-        <div><span class="key">ESC</span> — Пауза</div>
+        <div><span class="key">WASD / СТИК</span> — Движение (край стика = бег)</div>
+        <div><span class="key">МЫШЬ / ЭКРАН</span> — Обзор</div>
+        <div><span class="key">C / ПРИСЕД</span> — Бесшумный стелс</div>
+        <div><span class="key">ПКМ / УФ</span> — Ослепить (-30% бат.)</div>
+        <div><span class="key">F / СВЕТ</span> — Фонарик</div>
+        <div><span class="key">E / ВЗЯТЬ</span> — Подобрать предмет</div>
     </div>
     <button class="btn" id="start-btn">ВОЙТИ В СЕКТОР</button>
 </div>
@@ -234,21 +309,25 @@
 <div id="hud">
     <div id="crosshair"></div>
     <div id="obj-box" class="hud-box">
-        <div style="font-size:11px; color:#9ab; letter-spacing:2px;">ЗАДАЧА</div>
-        <div id="obj-text" style="font-size:16px; color:#2ed573; margin-top:4px;">Собрать ящики: 0 / 4</div>
+        <div style="font-size:10px; color:#9ab; letter-spacing:2px;">ЗАДАЧА</div>
+        <div id="obj-text" style="font-size:15px; color:#2ed573; margin-top:3px;">Собрать ящики: 0 / 4</div>
     </div>
     <div id="cam-rec" class="hud-box">
         <div><span class="rec-dot"></span>CAM-09 // <span id="diff-hud-label">ОПЕРАТИВНИК</span></div>
-        <div id="timer-text" style="color:#9ab; margin-top:4px;">00:00</div>
+        <div id="timer-text" style="color:#9ab; margin-top:3px;">00:00</div>
         <div>
             <span id="ai-state-badge">ПАТРУЛЬ</span>
             <span id="evo-badge">МУТАЦИЯ: I</span>
         </div>
+        <div class="hud-top-actions">
+            <button class="mini-btn" id="toggle-touch-btn">ТАЧ: АВТО</button>
+            <button class="mini-btn" id="hud-pause-btn">ПАУЗА [||]</button>
+        </div>
     </div>
     <div id="bars-box" class="hud-box">
-        <div class="bar-label"><span>ФОНАРИК [F] | УФ-ИМПУЛЬС [ПКМ]</span><span id="bat-pct">100%</span></div>
+        <div class="bar-label"><span>ФОНАРИК / УФ-ИМПУЛЬС</span><span id="bat-pct">100%</span></div>
         <div class="bar-track"><div id="battery-fill" class="bar-fill"></div></div>
-        <div class="bar-label"><span>ВЫНОСЛИВОСТЬ [SHIFT]</span><span id="stam-pct">100%</span></div>
+        <div class="bar-label"><span>ВЫНОСЛИВОСТЬ</span><span id="stam-pct">100%</span></div>
         <div class="bar-track"><div id="stamina-fill" class="bar-fill"></div></div>
         <div class="bar-label"><span>УРОВЕНЬ ШУМА</span><span id="noise-pct">ТИХО</span></div>
         <div class="bar-track" style="margin-bottom:0;"><div id="noise-fill" class="bar-fill"></div></div>
@@ -258,6 +337,22 @@
     </div>
     <div id="prompt-msg">[E] ПОДОБРАТЬ</div>
     <div id="alert-msg"></div>
+</div>
+
+<!-- СЕНСОРНОЕ УПРАВЛЕНИЕ -->
+<div id="touch-controls">
+    <div id="touch-look-zone"></div>
+    <div id="joy-zone">
+        <div id="joy-base">
+            <div id="joy-stick"></div>
+        </div>
+    </div>
+    <div id="touch-buttons">
+        <button class="t-btn" id="t-uv">УФ<br>-30%</button>
+        <button class="t-btn" id="t-use">ВЗЯТЬ<br>[E]</button>
+        <button class="t-btn active" id="t-flash">СВЕТ<br>[F]</button>
+        <button class="t-btn" id="t-crouch">ПРИСЕД<br>[C]</button>
+    </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -336,6 +431,12 @@ let yaw = -Math.PI / 2, pitch = 0;
 let keys = {}, isDragging = false, lastMouseX = 0, lastMouseY = 0;
 let clock = new THREE.Clock();
 
+// Тач-переменные
+let isTouchEnabled = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+let joyTouchId = null, lookTouchId = null;
+let joyVecX = 0, joyVecY = 0, joySprint = false, touchCrouchToggle = false;
+let lastTouchLookX = 0, lastTouchLookY = 0;
+
 let playerPos = new THREE.Vector3();
 let playerEyeY = 1.72;
 let battery = 100, stamina = 100, flashOn = true, isCrouching = false;
@@ -346,20 +447,34 @@ let elapsedTime = 0, bobPhase = 0, stepTimer = 0;
 // Умный ИИ + Эволюция + Звуковые таймеры
 let monsterPos = new THREE.Vector3();
 let monsterPath = [], pathTimer = 0, heartTimer = 0, monsterStepTimer = 0;
-let growlTimer = 2.0, investigateSoundTimer = 0, ambienceTimer = 10.0;
-let aiState = 'PATROL'; // PATROL, INVESTIGATE, CHASE, STUNNED
+let growlTimer = 1.5, investigateSoundTimer = 0, ambienceTimer = 9.0;
+let aiState = 'PATROL';
 let aiTimer = 0;
 let evolutionStage = 0;
 let lastKnownPlayerPos = new THREE.Vector3();
 let patrolPoints = [];
-let audioCtx, masterGain, noiseBuffer;
+let audioCtx, masterGain, compressor, noiseBuffer;
 
-// ================= РАСШИРЕННОЕ АУДИО (WEB AUDIO API) =================
+// ================= УСИЛЕННОЕ АУДИО (WEB AUDIO API) =================
 function initAudio() {
-    if (audioCtx) return;
+    if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+    }
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Компрессор вытягивает тихие звуки и делает рычание читаемым на любых динамиках
+    compressor = audioCtx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-24, audioCtx.currentTime);
+    compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+    compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+    compressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+    compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.82;
+    masterGain.gain.value = 1.0;
+
+    compressor.connect(masterGain);
     masterGain.connect(audioCtx.destination);
 
     const sr = audioCtx.sampleRate;
@@ -367,17 +482,17 @@ function initAudio() {
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
-    // Глубокий гул комплекса
+    // Фоновый гул комплекса (не перекрывает рычание)
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
-    osc1.type = 'sawtooth'; osc1.frequency.value = 41;
-    osc2.type = 'triangle'; osc2.frequency.value = 42.5;
-    filter.type = 'lowpass'; filter.frequency.value = 105;
-    g.gain.value = 0.13;
+    osc1.type = 'sawtooth'; osc1.frequency.value = 46;
+    osc2.type = 'triangle'; osc2.frequency.value = 48;
+    filter.type = 'lowpass'; filter.frequency.value = 115;
+    g.gain.value = 0.09;
     osc1.connect(filter); osc2.connect(filter);
-    filter.connect(g); g.connect(masterGain);
+    filter.connect(g); g.connect(compressor);
     osc1.start(); osc2.start();
 }
 
@@ -386,12 +501,12 @@ function playClick() {
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = 'square';
-    osc.frequency.setValueAtTime(850, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
-    g.gain.setValueAtTime(0.16, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
-    osc.connect(g); g.connect(masterGain);
-    osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(190, audioCtx.currentTime + 0.045);
+    g.gain.setValueAtTime(0.24, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+    osc.connect(g); g.connect(compressor);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.055);
 }
 
 function playFlashbangSound() {
@@ -402,61 +517,67 @@ function playFlashbangSound() {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(2400, t);
     osc.frequency.exponentialRampToValueAtTime(320, t + 0.45);
-    g.gain.setValueAtTime(0.35, t);
+    g.gain.setValueAtTime(0.45, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-    osc.connect(g); g.connect(masterGain);
+    osc.connect(g); g.connect(compressor);
     osc.start(t); osc.stop(t + 0.52);
 }
 
-// Утробное рычание монстра (FM-синтез голосовых связок + формантный фильтр)
+// МОЩНОЕ УТРОБНОЕ РЫЧАНИЕ (слышно даже на мобильных динамиках)
 function playMonsterGrowl(dist, aggressive = false) {
-    if (!audioCtx || dist > 26) return;
-    const vol = Math.max(0.03, (1 - dist / 26) * (aggressive ? 0.42 : 0.28));
+    if (!audioCtx || dist > 36) return;
+    const atten = Math.pow(Math.max(0, 1 - dist / 36), 0.72);
+    const vol = Math.max(0.08, atten * (aggressive ? 0.85 : 0.62));
     const t = audioCtx.currentTime;
-    const dur = aggressive ? 0.95 : 1.35;
+    const dur = aggressive ? 1.1 : 1.55;
 
-    const carrier = audioCtx.createOscillator();
-    const mod = audioCtx.createOscillator();
-    const modGain = audioCtx.createGain();
-    const formant = audioCtx.createBiquadFilter();
-    const g = audioCtx.createGain();
+    // Основной грудной тон + обертон октавой выше для читаемости на любых динамиках
+    const basePitch = (aggressive ? 92 : 68) - evolutionStage * 4 + (Math.random() * 12 - 6);
+    [1, 2.02].forEach((mult, idx) => {
+        const carrier = audioCtx.createOscillator();
+        const mod = audioCtx.createOscillator();
+        const modGain = audioCtx.createGain();
+        const formant = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
 
-    const basePitch = (aggressive ? 78 : 56) - evolutionStage * 4 + (Math.random() * 10 - 5);
-    carrier.type = 'sawtooth';
-    carrier.frequency.setValueAtTime(basePitch, t);
-    carrier.frequency.linearRampToValueAtTime(basePitch * (aggressive ? 1.25 : 0.85), t + dur * 0.45);
-    carrier.frequency.exponentialRampToValueAtTime(basePitch * 0.65, t + dur);
+        carrier.type = idx === 0 ? 'sawtooth' : 'square';
+        carrier.frequency.setValueAtTime(basePitch * mult, t);
+        carrier.frequency.linearRampToValueAtTime(basePitch * mult * (aggressive ? 1.28 : 0.86), t + dur * 0.45);
+        carrier.frequency.exponentialRampToValueAtTime(basePitch * mult * 0.65, t + dur);
 
-    // Вибрация связок (рык)
-    mod.type = 'triangle';
-    mod.frequency.setValueAtTime(aggressive ? 34 : 24, t);
-    modGain.gain.setValueAtTime(aggressive ? 42 : 26, t);
+        // Вибрация голосовых связок
+        mod.type = 'triangle';
+        mod.frequency.setValueAtTime(aggressive ? 36 : 26, t);
+        modGain.gain.setValueAtTime((aggressive ? 55 : 35) * mult, t);
 
-    formant.type = 'bandpass';
-    formant.frequency.setValueAtTime(aggressive ? 320 : 210, t);
-    formant.Q.value = 2.8;
+        // Среднечастотный резонанс пасти (340-540 Гц)
+        formant.type = 'bandpass';
+        formant.frequency.setValueAtTime(aggressive ? 480 : 340, t);
+        formant.Q.value = 2.2;
 
-    g.gain.setValueAtTime(0.001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.14);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        const layerVol = idx === 0 ? vol : vol * 0.55;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(layerVol, t + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
-    mod.connect(modGain);
-    modGain.connect(carrier.frequency);
-    carrier.connect(formant);
-    formant.connect(g);
-    g.connect(masterGain);
+        mod.connect(modGain);
+        modGain.connect(carrier.frequency);
+        carrier.connect(formant);
+        formant.connect(g);
+        g.connect(compressor);
 
-    carrier.start(t); mod.start(t);
-    carrier.stop(t + dur + 0.02); mod.stop(t + dur + 0.02);
+        carrier.start(t); mod.start(t);
+        carrier.stop(t + dur + 0.03); mod.stop(t + dur + 0.03);
+    });
 }
 
-// Специальный звук при ПОИСКЕ СЛЕДА (эхолокация щелчками + принюхивание)
+// ЗВУК ПОИСКА СЛЕДА: громкие костяные щелчки + тяжёлое принюхивание
 function playInvestigateSound(dist) {
-    if (!audioCtx || dist > 24) return;
-    const vol = Math.max(0.04, (1 - dist / 24) * 0.36);
+    if (!audioCtx || dist > 32) return;
+    const atten = Math.pow(Math.max(0, 1 - dist / 32), 0.75);
+    const vol = Math.max(0.09, atten * 0.72);
     const t = audioCtx.currentTime;
 
-    // 1. Серия быстрых костяных щелчков челюстями (3-4 клика)
     const clicks = 3 + Math.floor(Math.random() * 2);
     for (let i = 0; i < clicks; i++) {
         const ct = t + i * 0.085;
@@ -465,69 +586,65 @@ function playInvestigateSound(dist) {
         const g = audioCtx.createGain();
 
         osc.type = 'square';
-        osc.frequency.setValueAtTime(1150 + i * 140, ct);
-        osc.frequency.exponentialRampToValueAtTime(240, ct + 0.035);
+        osc.frequency.setValueAtTime(1250 + i * 160, ct);
+        osc.frequency.exponentialRampToValueAtTime(260, ct + 0.04);
 
         f.type = 'bandpass';
-        f.frequency.value = 950;
-        f.Q.value = 3.0;
+        f.frequency.value = 1050;
+        f.Q.value = 2.4;
 
-        g.gain.setValueAtTime(vol * 0.85, ct);
-        g.gain.exponentialRampToValueAtTime(0.001, ct + 0.04);
+        g.gain.setValueAtTime(vol, ct);
+        g.gain.exponentialRampToValueAtTime(0.001, ct + 0.045);
 
-        osc.connect(f); f.connect(g); g.connect(masterGain);
-        osc.start(ct); osc.stop(ct + 0.045);
+        osc.connect(f); f.connect(g); g.connect(compressor);
+        osc.start(ct); osc.stop(ct + 0.05);
     }
 
-    // 2. Тяжёлый хриплый вдох (принюхивание) сразу после щелчков
-    const sniffStart = t + clicks * 0.085 + 0.05;
+    const sniffStart = t + clicks * 0.085 + 0.04;
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuffer;
     const bp = audioCtx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(380, sniffStart);
-    bp.frequency.linearRampToValueAtTime(720, sniffStart + 0.32);
-    bp.Q.value = 4.0;
+    bp.frequency.setValueAtTime(420, sniffStart);
+    bp.frequency.linearRampToValueAtTime(840, sniffStart + 0.34);
+    bp.Q.value = 3.2;
 
     const sg = audioCtx.createGain();
     sg.gain.setValueAtTime(0.001, sniffStart);
-    sg.gain.linearRampToValueAtTime(vol * 0.9, sniffStart + 0.22);
-    sg.gain.exponentialRampToValueAtTime(0.001, sniffStart + 0.45);
+    sg.gain.linearRampToValueAtTime(vol * 1.05, sniffStart + 0.2);
+    sg.gain.exponentialRampToValueAtTime(0.001, sniffStart + 0.48);
 
-    src.connect(bp); bp.connect(sg); sg.connect(masterGain);
-    src.start(sniffStart); src.stop(sniffStart + 0.48);
+    src.connect(bp); bp.connect(sg); sg.connect(compressor);
+    src.start(sniffStart); src.stop(sniffStart + 0.5);
 }
 
-// Случайные пугающие звуки заброшенного бункера (скрежет труб, удары вдали)
 function playFacilityAmbience() {
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     const type = Math.floor(Math.random() * 2);
 
     if (type === 0) {
-        // Далёкий металлический скрежет
         const osc = audioCtx.createOscillator();
         const f = audioCtx.createBiquadFilter();
         const g = audioCtx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140 + Math.random() * 90, t);
-        osc.frequency.linearRampToValueAtTime(75, t + 1.4);
-        f.type = 'bandpass'; f.frequency.value = 480; f.Q.value = 6;
+        osc.frequency.setValueAtTime(160 + Math.random() * 90, t);
+        osc.frequency.linearRampToValueAtTime(85, t + 1.4);
+        f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 5;
         g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(0.07, t + 0.3);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.3);
         g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
-        osc.connect(f); f.connect(g); g.connect(masterGain);
+        osc.connect(f); f.connect(g); g.connect(compressor);
         osc.start(t); osc.stop(t + 1.55);
     } else {
-        // Глухой удар в вентиляционной шахте
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(95, t);
-        osc.frequency.exponentialRampToValueAtTime(24, t + 0.45);
-        g.gain.setValueAtTime(0.14, t);
+        osc.frequency.setValueAtTime(115, t);
+        osc.frequency.exponentialRampToValueAtTime(32, t + 0.45);
+        g.gain.setValueAtTime(0.24, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
-        osc.connect(g); g.connect(masterGain);
+        osc.connect(g); g.connect(compressor);
         osc.start(t); osc.stop(t + 0.5);
     }
 }
@@ -535,17 +652,17 @@ function playFacilityAmbience() {
 function playMutationRoar() {
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
-    [68, 102, 142].forEach((freq, idx) => {
+    [82, 124, 185].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+        osc.type = idx === 0 ? 'sawtooth' : 'square';
         osc.frequency.setValueAtTime(freq, t);
-        osc.frequency.linearRampToValueAtTime(freq * 1.48, t + 0.35);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.5, t + 1.4);
-        g.gain.setValueAtTime(0.24, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 1.45);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(t); osc.stop(t + 1.48);
+        osc.frequency.linearRampToValueAtTime(freq * 1.5, t + 0.35);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.52, t + 1.45);
+        g.gain.setValueAtTime(0.36, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+        osc.connect(g); g.connect(compressor);
+        osc.start(t); osc.stop(t + 1.52);
     });
 }
 
@@ -554,27 +671,28 @@ function playStep(sprinting) {
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuffer;
     const f = audioCtx.createBiquadFilter();
-    f.type = 'bandpass'; f.frequency.value = sprinting ? 320 : 200; f.Q.value = 2;
+    f.type = 'bandpass'; f.frequency.value = sprinting ? 360 : 240; f.Q.value = 1.8;
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(sprinting ? 0.15 : 0.07, audioCtx.currentTime);
+    g.gain.setValueAtTime(sprinting ? 0.24 : 0.12, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.11);
-    src.connect(f); f.connect(g); g.connect(masterGain);
+    src.connect(f); f.connect(g); g.connect(compressor);
     src.start(); src.stop(audioCtx.currentTime + 0.12);
 }
 
 function playMonsterStep(dist) {
-    if (!audioCtx || dist > 26) return;
-    const vol = Math.max(0.02, (1 - dist / 26) * (0.4 + evolutionStage * 0.06));
+    if (!audioCtx || dist > 32) return;
+    const atten = Math.pow(Math.max(0, 1 - dist / 32), 0.8);
+    const vol = Math.max(0.05, atten * (0.68 + evolutionStage * 0.07));
     const t = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(88 - evolutionStage * 6, t);
-    osc.frequency.exponentialRampToValueAtTime(28, t + 0.17);
+    osc.frequency.setValueAtTime(112 - evolutionStage * 6, t);
+    osc.frequency.exponentialRampToValueAtTime(36, t + 0.18);
     g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
-    osc.connect(g); g.connect(masterGain);
-    osc.start(t); osc.stop(t + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(g); g.connect(compressor);
+    osc.start(t); osc.stop(t + 0.21);
 }
 
 function playHeartbeat(intensity) {
@@ -584,12 +702,12 @@ function playHeartbeat(intensity) {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(idx === 0 ? 64 : 52, t + offset);
-        osc.frequency.exponentialRampToValueAtTime(28, t + offset + 0.12);
-        g.gain.setValueAtTime(0.35 * intensity, t + offset);
-        g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.14);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(t + offset); osc.stop(t + offset + 0.15);
+        osc.frequency.setValueAtTime(idx === 0 ? 78 : 64, t + offset);
+        osc.frequency.exponentialRampToValueAtTime(34, t + offset + 0.13);
+        g.gain.setValueAtTime(0.48 * intensity, t + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.15);
+        osc.connect(g); g.connect(compressor);
+        osc.start(t + offset); osc.stop(t + offset + 0.16);
     });
 }
 
@@ -601,9 +719,9 @@ function playPickup(isGood) {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(isGood ? 520 : 340, t);
     osc.frequency.exponentialRampToValueAtTime(isGood ? 880 : 620, t + 0.25);
-    g.gain.setValueAtTime(0.2, t);
+    g.gain.setValueAtTime(0.32, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-    osc.connect(g); g.connect(masterGain);
+    osc.connect(g); g.connect(compressor);
     osc.start(); osc.stop(t + 0.31);
 }
 
@@ -615,22 +733,21 @@ function playGlitchBurst() {
     const f = audioCtx.createBiquadFilter();
     f.type = 'highpass'; f.frequency.value = 600;
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.4, t);
+    g.gain.setValueAtTime(0.55, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-    src.connect(f); f.connect(g); g.connect(masterGain);
+    src.connect(f); f.connect(g); g.connect(compressor);
     src.start(); src.stop(t + 0.24);
 }
 
-// 3 РАЗНЫХ ЗВУКА СКРИМЕРА
 function playScreamerSound(variant) {
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     const dur = 1.65;
 
     const presets = [
-        { freqs: [420, 595, 840, 1150], modF: 36, noiseF: 1400, type: 'sawtooth' }, // 0: Визг банши
-        { freqs: [130, 195, 290, 440],  modF: 52, noiseF: 680,  type: 'square' },   // 1: Инфразвуковой рёв бездны
-        { freqs: [660, 990, 1420, 2100],modF: 78, noiseF: 2200, type: 'sawtooth' }  // 2: Радио-помехи и ультразвук
+        { freqs: [420, 595, 840, 1150], modF: 36, noiseF: 1400, type: 'sawtooth' },
+        { freqs: [145, 220, 330, 480],  modF: 52, noiseF: 720,  type: 'square' },
+        { freqs: [660, 990, 1420, 2100],modF: 78, noiseF: 2200, type: 'sawtooth' }
     ];
     const p = presets[variant % presets.length];
 
@@ -650,10 +767,10 @@ function playScreamerSound(variant) {
         modGain.gain.value = 185;
 
         mod.connect(modGain); modGain.connect(osc.frequency);
-        g.gain.setValueAtTime(0.26, t);
+        g.gain.setValueAtTime(0.36, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
-        osc.connect(g); g.connect(masterGain);
+        osc.connect(g); g.connect(compressor);
         osc.start(t); mod.start(t);
         osc.stop(t + dur); mod.stop(t + dur);
     });
@@ -663,9 +780,9 @@ function playScreamerSound(variant) {
     const bp = audioCtx.createBiquadFilter();
     bp.type = 'bandpass'; bp.frequency.value = p.noiseF; bp.Q.value = 0.8;
     const ng = audioCtx.createGain();
-    ng.gain.setValueAtTime(0.75, t);
+    ng.gain.setValueAtTime(0.85, t);
     ng.gain.exponentialRampToValueAtTime(0.01, t + dur);
-    nSrc.connect(bp); bp.connect(ng); ng.connect(masterGain);
+    nSrc.connect(bp); bp.connect(ng); ng.connect(compressor);
     nSrc.start(t); nSrc.stop(t + dur);
 }
 
@@ -754,20 +871,17 @@ function createMonsterSkinTexture() {
     return new THREE.CanvasTexture(c);
 }
 
-// 3 РАЗНЫХ ПРОЦЕДУРНЫХ ЛИЦА ДЛЯ СКРИМЕРА
 function drawScreamerFace(variant = 0) {
     const c = document.getElementById('screamer-face');
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, 600, 600);
 
     if (variant === 0) {
-        // ВАРИАНТ 1: Обескровленный сталкер с кровавыми подтёками
         const g = ctx.createRadialGradient(300, 290, 40, 300, 300, 250);
         g.addColorStop(0, '#dfd2c8'); g.addColorStop(0.65, '#4b1e1e'); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.ellipse(300, 300, 190, 270, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Провалы глаз и кровавые слёзы
         ctx.fillStyle = '#050000';
         ctx.beginPath(); ctx.ellipse(215, 215, 48, 58, -0.2, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.ellipse(385, 215, 48, 58, 0.2, 0, Math.PI * 2); ctx.fill();
@@ -780,7 +894,6 @@ function drawScreamerFace(variant = 0) {
         ctx.beginPath(); ctx.arc(382, 220, 10, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Вертикально разорванная пасть
         ctx.fillStyle = '#040000';
         ctx.beginPath(); ctx.ellipse(300, 430, 95, 145, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -791,29 +904,24 @@ function drawScreamerFace(variant = 0) {
             ctx.beginPath(); ctx.moveTo(tx - 8, 555 - Math.abs(i) * 7); ctx.lineTo(tx, 485 - Math.random() * 20); ctx.lineTo(tx + 8, 555 - Math.abs(i) * 7); ctx.fill();
         }
     } else if (variant === 1) {
-        // ВАРИАНТ 2: Оголённый череп с тремя рядами игл
         const g = ctx.createRadialGradient(300, 280, 30, 300, 300, 240);
         g.addColorStop(0, '#c8bfa8'); g.addColorStop(0.55, '#5c4d3c'); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.ellipse(300, 270, 205, 230, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Огромные пустые глазницы
         ctx.fillStyle = '#020000';
         ctx.beginPath(); ctx.arc(210, 225, 56, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(390, 225, 56, 0, Math.PI * 2); ctx.fill();
 
-        // Носовой провал черепа
         ctx.beginPath();
         ctx.moveTo(300, 275); ctx.lineTo(278, 335); ctx.lineTo(322, 335);
         ctx.fill();
 
-        // Горящие белые точки в глубине
         ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff2222'; ctx.shadowBlur = 30;
         ctx.beginPath(); ctx.arc(210, 225, 7, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(390, 225, 7, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Оскал на всё лицо
         ctx.fillStyle = '#060000';
         ctx.beginPath(); ctx.ellipse(300, 440, 145, 110, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#e5dec9';
@@ -823,13 +931,11 @@ function drawScreamerFace(variant = 0) {
             ctx.beginPath(); ctx.moveTo(tx - 7, 535); ctx.lineTo(tx, 455); ctx.lineTo(tx + 7, 535); ctx.fill();
         }
     } else {
-        // ВАРИАНТ 3: Апекс-Мутант (чёрная плоть + костяные шипы сквозь лицо)
         const g = ctx.createRadialGradient(300, 300, 40, 300, 300, 260);
         g.addColorStop(0, '#2b090d'); g.addColorStop(0.7, '#0a0203'); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.ellipse(300, 300, 215, 275, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Костяные шипы, прорывающие голову
         ctx.fillStyle = '#d8cfb8';
         [[-140, 140, -0.6], [140, 140, 0.6], [-170, 310, -1.1], [170, 310, 1.1]].forEach(([ox, oy, ang]) => {
             ctx.save();
@@ -839,14 +945,12 @@ function drawScreamerFace(variant = 0) {
             ctx.restore();
         });
 
-        // Четыре алых глаза
         ctx.fillStyle = '#ff0022'; ctx.shadowColor = '#ff0022'; ctx.shadowBlur = 22;
         [[215, 200, 15], [385, 200, 15], [240, 255, 9], [360, 255, 9]].forEach(([ex, ey, er]) => {
             ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
         });
         ctx.shadowBlur = 0;
 
-        // Хищная пасть
         ctx.fillStyle = '#3d0008';
         ctx.beginPath(); ctx.ellipse(300, 420, 130, 135, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#f2ebd9';
@@ -1295,6 +1399,7 @@ function triggerUVFlash() {
     }
     battery = Math.max(0, battery - 30);
     flashOn = true;
+    document.getElementById('t-flash').classList.add('active');
     playFlashbangSound();
 
     const fb = document.getElementById('flash-bang');
@@ -1316,7 +1421,7 @@ function triggerUVFlash() {
     }
 }
 
-// ================= СКРИМЕР (ВАРИАТИВНЫЙ) =================
+// ================= СКРИМЕР =================
 function triggerHallucination() {
     drawScreamerFace(Math.floor(Math.random() * 3));
     playGlitchBurst();
@@ -1332,12 +1437,12 @@ function triggerScreamer() {
     isPlaying = false;
     try { document.exitPointerLock(); } catch (e) {}
 
-    // Выбираем вариант скримера (на высоких мутациях чаще выпадает Апекс-Мутант)
     const variant = evolutionStage >= 3 ? 2 : Math.floor(Math.random() * 3);
     drawScreamerFace(variant);
     playScreamerSound(variant);
 
     document.getElementById('hud').style.display = 'none';
+    document.getElementById('touch-controls').style.display = 'none';
     document.getElementById('danger-overlay').style.opacity = '0.8';
 
     const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, yaw, 0));
@@ -1433,7 +1538,7 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
 
     if (canSee) {
         if (aiState !== 'CHASE') {
-            playMonsterGrowl(distToPlayer, true); // Яростный рык при обнаружении
+            playMonsterGrowl(distToPlayer, true);
         }
         aiState = 'CHASE';
         aiTimer = diffCfg.memoryTime;
@@ -1442,8 +1547,8 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
         if (aiState === 'PATROL') {
             aiState = 'INVESTIGATE';
             aiTimer = 4.6;
-            playInvestigateSound(distToPlayer); // Сразу щёлкает и принюхивается, услышав шум
-            investigateSoundTimer = 1.5;
+            playInvestigateSound(distToPlayer);
+            investigateSoundTimer = 1.45;
         }
         lastKnownPlayerPos.copy(playerPos);
     }
@@ -1462,7 +1567,7 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
                 aiState = 'INVESTIGATE';
                 aiTimer = 3.8;
                 playInvestigateSound(distToPlayer);
-                investigateSoundTimer = 1.4;
+                investigateSoundTimer = 1.35;
             }
         }
     } else if (aiState === 'INVESTIGATE') {
@@ -1471,11 +1576,10 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
         speed = (diffCfg.basePatrolSpeed + diffCfg.baseChaseSpeed) * 0.5;
         targetGoal = lastKnownPlayerPos;
 
-        // Регулярные звуки поиска следа (щелчки + принюхивание)
         investigateSoundTimer -= dt;
         if (investigateSoundTimer <= 0) {
             playInvestigateSound(distToPlayer);
-            investigateSoundTimer = 1.35 + Math.random() * 0.45;
+            investigateSoundTimer = 1.3 + Math.random() * 0.4;
         }
 
         if (monsterPos.distanceTo(new THREE.Vector3(lastKnownPlayerPos.x, 0, lastKnownPlayerPos.z)) < 1.2) {
@@ -1493,11 +1597,10 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
         }
     }
 
-    // Периодическое утробное рычание монстра во время патруля или погони
     growlTimer -= dt;
     if (growlTimer <= 0 && aiState !== 'INVESTIGATE') {
         playMonsterGrowl(distToPlayer, aiState === 'CHASE');
-        growlTimer = aiState === 'CHASE' ? (2.2 + Math.random() * 1.4) : (4.5 + Math.random() * 3.5);
+        growlTimer = aiState === 'CHASE' ? (2.0 + Math.random() * 1.2) : (3.8 + Math.random() * 2.8);
     }
 
     pathTimer -= dt;
@@ -1560,17 +1663,16 @@ function update(dt) {
     const secs = String(Math.floor(elapsedTime % 60)).padStart(2, '0');
     document.getElementById('timer-text').textContent = `${mins}:${secs}`;
 
-    // Фоновые звуки комплекса
     ambienceTimer -= dt;
     if (ambienceTimer <= 0) {
         playFacilityAmbience();
-        ambienceTimer = 11 + Math.random() * 10;
+        ambienceTimer = 10 + Math.random() * 9;
     }
 
     if (keys['ArrowLeft']) yaw += 2.2 * dt;
     if (keys['ArrowRight']) yaw -= 2.2 * dt;
 
-    isCrouching = !!(keys['KeyC'] || keys['ControlLeft']);
+    isCrouching = !!(keys['KeyC'] || keys['ControlLeft'] || touchCrouchToggle);
     const targetEyeY = isCrouching ? 1.05 : 1.72;
     playerEyeY += (targetEyeY - playerEyeY) * Math.min(1, dt * 10);
 
@@ -1578,13 +1680,21 @@ function update(dt) {
     const forwardX = -Math.sin(yaw), forwardZ = -Math.cos(yaw);
     const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
 
+    // Клавиатура
     if (keys['KeyW'] || keys['ArrowUp']) { moveX += forwardX; moveZ += forwardZ; }
     if (keys['KeyS'] || keys['ArrowDown']) { moveX -= forwardX; moveZ -= forwardZ; }
     if (keys['KeyA']) { moveX -= rightX; moveZ -= rightZ; }
     if (keys['KeyD']) { moveX += rightX; moveZ += rightZ; }
 
-    const isMoving = moveX !== 0 || moveZ !== 0;
-    const sprinting = isMoving && !isCrouching && (keys['ShiftLeft'] || keys['ShiftRight']) && stamina > 5;
+    // Виртуальный тач-стик
+    if (Math.hypot(joyVecX, joyVecY) > 0.12) {
+        moveX += rightX * joyVecX + forwardX * (-joyVecY);
+        moveZ += rightZ * joyVecX + forwardZ * (-joyVecY);
+    }
+
+    const isMoving = Math.hypot(moveX, moveZ) > 0.05;
+    const wantSprint = !!(keys['ShiftLeft'] || keys['ShiftRight'] || joySprint);
+    const sprinting = isMoving && !isCrouching && wantSprint && stamina > 5;
 
     if (sprinting) stamina = Math.max(0, stamina - 26 * dt);
     else stamina = Math.min(100, stamina + 16 * dt);
@@ -1678,11 +1788,13 @@ function update(dt) {
         isPlaying = false;
         try { document.exitPointerLock(); } catch (e) {}
         document.getElementById('hud').style.display = 'none';
+        document.getElementById('touch-controls').style.display = 'none';
         document.getElementById('win-stats').textContent = `Сложность: ${diffCfg.name} | Время эвакуации: ${document.getElementById('timer-text').textContent}`;
         document.getElementById('win-screen').style.display = 'flex';
     }
 
     document.getElementById('crosshair').classList.toggle('near', nearTarget);
+    document.getElementById('t-use').classList.toggle('highlight', nearTarget);
     document.getElementById('prompt-msg').style.display = nearTarget ? 'block' : 'none';
     document.getElementById('battery-fill').style.width = battery + '%';
     document.getElementById('bat-pct').textContent = Math.ceil(battery) + '%';
@@ -1738,7 +1850,162 @@ function animate() {
     }
 }
 
-// ================= ВЫБОР СЛОЖНОСТИ И УПРАВЛЕНИЕ =================
+// ================= ТАЧСКРИН УПРАВЛЕНИЕ =================
+function applyTouchModeUI() {
+    const tc = document.getElementById('touch-controls');
+    const btn = document.getElementById('toggle-touch-btn');
+    if (isTouchEnabled) {
+        document.body.classList.add('touch-mode');
+        if (isPlaying && !isPaused && !isDead) tc.style.display = 'block';
+        btn.textContent = 'ТАЧ: ВКЛ';
+    } else {
+        document.body.classList.remove('touch-mode');
+        tc.style.display = 'none';
+        btn.textContent = 'ТАЧ: ВЫКЛ';
+    }
+}
+
+function initTouchControls() {
+    const joyZone = document.getElementById('joy-zone');
+    const joyStick = document.getElementById('joy-stick');
+    const lookZone = document.getElementById('touch-look-zone');
+    const maxRadius = 46;
+
+    function updateJoystick(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > maxRadius) {
+            dx = (dx / dist) * maxRadius;
+            dy = (dy / dist) * maxRadius;
+        }
+        joyStick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        joyVecX = dx / maxRadius;
+        joyVecY = dy / maxRadius;
+        joySprint = (dist / maxRadius) > 0.85;
+        joyStick.classList.toggle('sprinting', joySprint);
+    }
+
+    function resetJoystick() {
+        joyTouchId = null;
+        joyVecX = 0; joyVecY = 0; joySprint = false;
+        joyStick.style.transform = 'translate(-50%, -50%)';
+        joyStick.classList.remove('sprinting');
+    }
+
+    joyZone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (joyTouchId !== null) return;
+        const t = e.changedTouches[0];
+        joyTouchId = t.identifier;
+        updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+            if (t.identifier === joyTouchId) {
+                updateJoystick(t.clientX, t.clientY);
+                break;
+            }
+        }
+    }, { passive: false });
+
+    const endJoy = e => {
+        for (const t of e.changedTouches) {
+            if (t.identifier === joyTouchId) {
+                resetJoystick();
+                break;
+            }
+        }
+    };
+    joyZone.addEventListener('touchend', endJoy);
+    joyZone.addEventListener('touchcancel', endJoy);
+
+    // Зона обзора пальцем (правая часть экрана)
+    lookZone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (lookTouchId !== null) return;
+        const t = e.changedTouches[0];
+        lookTouchId = t.identifier;
+        lastTouchLookX = t.clientX;
+        lastTouchLookY = t.clientY;
+    }, { passive: false });
+
+    lookZone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (!isPlaying || isPaused || screamerActive) return;
+        for (const t of e.changedTouches) {
+            if (t.identifier === lookTouchId) {
+                const dx = t.clientX - lastTouchLookX;
+                const dy = t.clientY - lastTouchLookY;
+                lastTouchLookX = t.clientX;
+                lastTouchLookY = t.clientY;
+                yaw -= dx * 0.0052;
+                pitch = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, pitch - dy * 0.0046));
+                break;
+            }
+        }
+    }, { passive: false });
+
+    const endLook = e => {
+        for (const t of e.changedTouches) {
+            if (t.identifier === lookTouchId) {
+                lookTouchId = null;
+                break;
+            }
+        }
+    };
+    lookZone.addEventListener('touchend', endLook);
+    lookZone.addEventListener('touchcancel', endLook);
+
+    // Сенсорные кнопки действий
+    document.getElementById('t-use').addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (isPlaying && !isPaused) interact();
+    }, { passive: false });
+
+    document.getElementById('t-uv').addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (isPlaying && !isPaused) triggerUVFlash();
+    }, { passive: false });
+
+    document.getElementById('t-flash').addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (!isPlaying || isPaused) return;
+        flashOn = !flashOn;
+        e.currentTarget.classList.toggle('active', flashOn);
+        playClick();
+    }, { passive: false });
+
+    document.getElementById('t-crouch').addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (!isPlaying || isPaused) return;
+        touchCrouchToggle = !touchCrouchToggle;
+        e.currentTarget.classList.toggle('active', touchCrouchToggle);
+        playClick();
+    }, { passive: false });
+
+    document.getElementById('toggle-touch-btn').addEventListener('click', () => {
+        isTouchEnabled = !isTouchEnabled;
+        applyTouchModeUI();
+    });
+
+    document.getElementById('hud-pause-btn').addEventListener('click', () => {
+        if (!isPlaying || isDead || screamerActive) return;
+        isPaused = true;
+        keys = {};
+        resetJoystick();
+        try { document.exitPointerLock(); } catch (e) {}
+        document.getElementById('pause-screen').style.display = 'flex';
+    });
+}
+
+// ================= ВЫБОР СЛОЖНОСТИ И КЛАВИАТУРА/МЫШЬ =================
 document.querySelectorAll('.diff-card').forEach(card => {
     card.addEventListener('click', () => {
         document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('active'));
@@ -1756,7 +2023,11 @@ window.addEventListener('resize', () => {
 window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (!isPlaying || isPaused || screamerActive) return;
-    if (e.code === 'KeyF') { flashOn = !flashOn; playClick(); }
+    if (e.code === 'KeyF') {
+        flashOn = !flashOn;
+        document.getElementById('t-flash').classList.toggle('active', flashOn);
+        playClick();
+    }
     if (e.code === 'KeyE') interact();
     if (e.code === 'Space') { e.preventDefault(); triggerUVFlash(); }
 });
@@ -1787,6 +2058,7 @@ document.addEventListener('mousemove', e => {
 });
 
 function requestLockSafe() {
+    if (isTouchEnabled) return;
     try {
         const p = renderer.domElement.requestPointerLock();
         if (p && p.catch) p.catch(() => {});
@@ -1794,7 +2066,7 @@ function requestLockSafe() {
 }
 
 document.addEventListener('pointerlockchange', () => {
-    if (isPlaying && !isDead && !screamerActive && document.pointerLockElement !== renderer.domElement) {
+    if (!isTouchEnabled && isPlaying && !isDead && !screamerActive && document.pointerLockElement !== renderer.domElement) {
         isPaused = true;
         keys = {};
         document.getElementById('pause-screen').style.display = 'flex';
@@ -1810,6 +2082,7 @@ document.getElementById('start-btn').addEventListener('click', () => {
     document.getElementById('start-screen').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
     isPlaying = true;
+    applyTouchModeUI();
     clock.getDelta();
     requestLockSafe();
 });
@@ -1817,11 +2090,13 @@ document.getElementById('start-btn').addEventListener('click', () => {
 document.getElementById('resume-btn').addEventListener('click', () => {
     isPaused = false;
     document.getElementById('pause-screen').style.display = 'none';
+    applyTouchModeUI();
     clock.getDelta();
     requestLockSafe();
 });
 
 initScene();
+initTouchControls();
 animate();
 </script>
 </body>

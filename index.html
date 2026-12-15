@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СЕКТОР-09 // ЭВОЛЮЦИЯ</title>
+    <title>СЕКТОР-09 // ЭВОЛЮЦИЯ И ЗВУК</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
         body {
@@ -123,7 +123,6 @@
         }
         .screen p { max-width: 640px; line-height: 1.55; color: #b8c2cc; margin-bottom: 18px; font-size: 14px; }
 
-        /* Выбор сложности */
         .diff-selector {
             display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;
         }
@@ -179,7 +178,7 @@
 <!-- Меню старта -->
 <div id="start-screen" class="screen">
     <h1>СЕКТОР-09</h1>
-    <p>Соберите <b>4 чёрных ящика</b> и эвакуируйтесь. С каждым найденным ящиком <b>Существо эволюционирует</b>: отращивает шипы, ускоряется и вырабатывает иммунитет к вспышке.</p>
+    <p>Играйте со <b>звуком</b>: когда Существо ищет след, оно щёлкает челюстями и принюхивается. Соберите <b>4 чёрных ящика</b> и доберитесь до лифта.</p>
 
     <div class="diff-selector" id="diff-selector">
         <div class="diff-card" data-diff="easy">
@@ -331,7 +330,7 @@ const COLS = MAP[0].length;
 // ================= ПЕРЕМЕННЫЕ =================
 let scene, camera, renderer, dustSystem;
 let flashlight, playerGlow, monsterLight, monsterAura;
-let monsterGroup, monsterParts = { spikes: [], tendrils: [], ribs: [], claws: [] };
+let monsterGroup, monsterParts = { spikes: [], tendrils: [] };
 let isPlaying = false, isPaused = false, isDead = false, screamerActive = false;
 let yaw = -Math.PI / 2, pitch = 0;
 let keys = {}, isDragging = false, lastMouseX = 0, lastMouseY = 0;
@@ -344,22 +343,23 @@ let collected = 0, totalItems = 4, exitUnlocked = false;
 let items = [], batteries = [], emergencyLights = [], exitDoor = null;
 let elapsedTime = 0, bobPhase = 0, stepTimer = 0;
 
-// Умный ИИ + Эволюция монстра
+// Умный ИИ + Эволюция + Звуковые таймеры
 let monsterPos = new THREE.Vector3();
-let monsterPath = [], pathTimer = 0, heartTimer = 0, monsterStepTimer = 0, raspTimer = 0;
+let monsterPath = [], pathTimer = 0, heartTimer = 0, monsterStepTimer = 0;
+let growlTimer = 2.0, investigateSoundTimer = 0, ambienceTimer = 10.0;
 let aiState = 'PATROL'; // PATROL, INVESTIGATE, CHASE, STUNNED
 let aiTimer = 0;
-let evolutionStage = 0; // 0..4
+let evolutionStage = 0;
 let lastKnownPlayerPos = new THREE.Vector3();
 let patrolPoints = [];
 let audioCtx, masterGain, noiseBuffer;
 
-// ================= АУДИО (WEB AUDIO API) =================
+// ================= РАСШИРЕННОЕ АУДИО (WEB AUDIO API) =================
 function initAudio() {
     if (audioCtx) return;
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.8;
+    masterGain.gain.value = 0.82;
     masterGain.connect(audioCtx.destination);
 
     const sr = audioCtx.sampleRate;
@@ -367,14 +367,15 @@ function initAudio() {
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
+    // Глубокий гул комплекса
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
     const g = audioCtx.createGain();
-    osc1.type = 'sawtooth'; osc1.frequency.value = 42;
-    osc2.type = 'triangle'; osc2.frequency.value = 43.5;
+    osc1.type = 'sawtooth'; osc1.frequency.value = 41;
+    osc2.type = 'triangle'; osc2.frequency.value = 42.5;
     filter.type = 'lowpass'; filter.frequency.value = 105;
-    g.gain.value = 0.14;
+    g.gain.value = 0.13;
     osc1.connect(filter); osc2.connect(filter);
     filter.connect(g); g.connect(masterGain);
     osc1.start(); osc2.start();
@@ -407,37 +408,145 @@ function playFlashbangSound() {
     osc.start(t); osc.stop(t + 0.52);
 }
 
+// Утробное рычание монстра (FM-синтез голосовых связок + формантный фильтр)
+function playMonsterGrowl(dist, aggressive = false) {
+    if (!audioCtx || dist > 26) return;
+    const vol = Math.max(0.03, (1 - dist / 26) * (aggressive ? 0.42 : 0.28));
+    const t = audioCtx.currentTime;
+    const dur = aggressive ? 0.95 : 1.35;
+
+    const carrier = audioCtx.createOscillator();
+    const mod = audioCtx.createOscillator();
+    const modGain = audioCtx.createGain();
+    const formant = audioCtx.createBiquadFilter();
+    const g = audioCtx.createGain();
+
+    const basePitch = (aggressive ? 78 : 56) - evolutionStage * 4 + (Math.random() * 10 - 5);
+    carrier.type = 'sawtooth';
+    carrier.frequency.setValueAtTime(basePitch, t);
+    carrier.frequency.linearRampToValueAtTime(basePitch * (aggressive ? 1.25 : 0.85), t + dur * 0.45);
+    carrier.frequency.exponentialRampToValueAtTime(basePitch * 0.65, t + dur);
+
+    // Вибрация связок (рык)
+    mod.type = 'triangle';
+    mod.frequency.setValueAtTime(aggressive ? 34 : 24, t);
+    modGain.gain.setValueAtTime(aggressive ? 42 : 26, t);
+
+    formant.type = 'bandpass';
+    formant.frequency.setValueAtTime(aggressive ? 320 : 210, t);
+    formant.Q.value = 2.8;
+
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.14);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+    mod.connect(modGain);
+    modGain.connect(carrier.frequency);
+    carrier.connect(formant);
+    formant.connect(g);
+    g.connect(masterGain);
+
+    carrier.start(t); mod.start(t);
+    carrier.stop(t + dur + 0.02); mod.stop(t + dur + 0.02);
+}
+
+// Специальный звук при ПОИСКЕ СЛЕДА (эхолокация щелчками + принюхивание)
+function playInvestigateSound(dist) {
+    if (!audioCtx || dist > 24) return;
+    const vol = Math.max(0.04, (1 - dist / 24) * 0.36);
+    const t = audioCtx.currentTime;
+
+    // 1. Серия быстрых костяных щелчков челюстями (3-4 клика)
+    const clicks = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < clicks; i++) {
+        const ct = t + i * 0.085;
+        const osc = audioCtx.createOscillator();
+        const f = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1150 + i * 140, ct);
+        osc.frequency.exponentialRampToValueAtTime(240, ct + 0.035);
+
+        f.type = 'bandpass';
+        f.frequency.value = 950;
+        f.Q.value = 3.0;
+
+        g.gain.setValueAtTime(vol * 0.85, ct);
+        g.gain.exponentialRampToValueAtTime(0.001, ct + 0.04);
+
+        osc.connect(f); f.connect(g); g.connect(masterGain);
+        osc.start(ct); osc.stop(ct + 0.045);
+    }
+
+    // 2. Тяжёлый хриплый вдох (принюхивание) сразу после щелчков
+    const sniffStart = t + clicks * 0.085 + 0.05;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(380, sniffStart);
+    bp.frequency.linearRampToValueAtTime(720, sniffStart + 0.32);
+    bp.Q.value = 4.0;
+
+    const sg = audioCtx.createGain();
+    sg.gain.setValueAtTime(0.001, sniffStart);
+    sg.gain.linearRampToValueAtTime(vol * 0.9, sniffStart + 0.22);
+    sg.gain.exponentialRampToValueAtTime(0.001, sniffStart + 0.45);
+
+    src.connect(bp); bp.connect(sg); sg.connect(masterGain);
+    src.start(sniffStart); src.stop(sniffStart + 0.48);
+}
+
+// Случайные пугающие звуки заброшенного бункера (скрежет труб, удары вдали)
+function playFacilityAmbience() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const type = Math.floor(Math.random() * 2);
+
+    if (type === 0) {
+        // Далёкий металлический скрежет
+        const osc = audioCtx.createOscillator();
+        const f = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140 + Math.random() * 90, t);
+        osc.frequency.linearRampToValueAtTime(75, t + 1.4);
+        f.type = 'bandpass'; f.frequency.value = 480; f.Q.value = 6;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.07, t + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+        osc.connect(f); f.connect(g); g.connect(masterGain);
+        osc.start(t); osc.stop(t + 1.55);
+    } else {
+        // Глухой удар в вентиляционной шахте
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(95, t);
+        osc.frequency.exponentialRampToValueAtTime(24, t + 0.45);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(t); osc.stop(t + 0.5);
+    }
+}
+
 function playMutationRoar() {
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
-    [72, 108, 145].forEach((freq, idx) => {
+    [68, 102, 142].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = idx === 0 ? 'sawtooth' : 'triangle';
         osc.frequency.setValueAtTime(freq, t);
-        osc.frequency.linearRampToValueAtTime(freq * 1.45, t + 0.35);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 1.35);
-        g.gain.setValueAtTime(0.22, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+        osc.frequency.linearRampToValueAtTime(freq * 1.48, t + 0.35);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.5, t + 1.4);
+        g.gain.setValueAtTime(0.24, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.45);
         osc.connect(g); g.connect(masterGain);
-        osc.start(t); osc.stop(t + 1.42);
+        osc.start(t); osc.stop(t + 1.48);
     });
-}
-
-function playMonsterRasp(dist) {
-    if (!audioCtx || dist > 15) return;
-    const vol = Math.max(0.02, (1 - dist / 15) * 0.24);
-    const t = audioCtx.currentTime;
-    const src = audioCtx.createBufferSource();
-    src.buffer = noiseBuffer;
-    const bp = audioCtx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.value = 340 + evolutionStage * 65; bp.Q.value = 3.5;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.18);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
-    src.connect(bp); bp.connect(g); g.connect(masterGain);
-    src.start(t); src.stop(t + 0.55);
 }
 
 function playStep(sprinting) {
@@ -466,21 +575,6 @@ function playMonsterStep(dist) {
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
     osc.connect(g); g.connect(masterGain);
     osc.start(t); osc.stop(t + 0.2);
-}
-
-function playMonsterAlert() {
-    if (!audioCtx) return;
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(160, t);
-    osc.frequency.linearRampToValueAtTime(320 + evolutionStage * 35, t + 0.18);
-    osc.frequency.exponentialRampToValueAtTime(85, t + 0.58);
-    g.gain.setValueAtTime(0.3, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-    osc.connect(g); g.connect(masterGain);
-    osc.start(t); osc.stop(t + 0.62);
 }
 
 function playHeartbeat(intensity) {
@@ -527,38 +621,55 @@ function playGlitchBurst() {
     src.start(); src.stop(t + 0.24);
 }
 
-function playScreamerSound() {
+// 3 РАЗНЫХ ЗВУКА СКРИМЕРА
+function playScreamerSound(variant) {
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
-    const dur = 1.6;
-    [420, 595, 840, 1150].forEach((baseF, i) => {
+    const dur = 1.65;
+
+    const presets = [
+        { freqs: [420, 595, 840, 1150], modF: 36, noiseF: 1400, type: 'sawtooth' }, // 0: Визг банши
+        { freqs: [130, 195, 290, 440],  modF: 52, noiseF: 680,  type: 'square' },   // 1: Инфразвуковой рёв бездны
+        { freqs: [660, 990, 1420, 2100],modF: 78, noiseF: 2200, type: 'sawtooth' }  // 2: Радио-помехи и ультразвук
+    ];
+    const p = presets[variant % presets.length];
+
+    p.freqs.forEach((baseF, i) => {
         const osc = audioCtx.createOscillator();
         const mod = audioCtx.createOscillator();
         const modGain = audioCtx.createGain();
         const g = audioCtx.createGain();
-        osc.type = i % 2 === 0 ? 'sawtooth' : 'square';
+
+        osc.type = i % 2 === 0 ? p.type : 'square';
         osc.frequency.setValueAtTime(baseF, t);
-        osc.frequency.linearRampToValueAtTime(baseF * 1.32, t + 0.15);
-        osc.frequency.exponentialRampToValueAtTime(baseF * 0.55, t + dur);
-        mod.type = 'sine'; mod.frequency.value = 36 + i * 16; modGain.gain.value = 175;
+        osc.frequency.linearRampToValueAtTime(baseF * 1.38, t + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.48, t + dur);
+
+        mod.type = 'sine';
+        mod.frequency.value = p.modF + i * 15;
+        modGain.gain.value = 185;
+
         mod.connect(modGain); modGain.connect(osc.frequency);
-        g.gain.setValueAtTime(0.25, t);
+        g.gain.setValueAtTime(0.26, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
         osc.connect(g); g.connect(masterGain);
-        osc.start(t); mod.start(t); osc.stop(t + dur); mod.stop(t + dur);
+        osc.start(t); mod.start(t);
+        osc.stop(t + dur); mod.stop(t + dur);
     });
+
     const nSrc = audioCtx.createBufferSource();
     nSrc.buffer = noiseBuffer;
     const bp = audioCtx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.7;
+    bp.type = 'bandpass'; bp.frequency.value = p.noiseF; bp.Q.value = 0.8;
     const ng = audioCtx.createGain();
-    ng.gain.setValueAtTime(0.7, t);
+    ng.gain.setValueAtTime(0.75, t);
     ng.gain.exponentialRampToValueAtTime(0.01, t + dur);
     nSrc.connect(bp); bp.connect(ng); ng.connect(masterGain);
     nSrc.start(t); nSrc.stop(t + dur);
 }
 
-// ================= ПРОЦЕДУРНЫЕ ТЕКСТУРЫ =================
+// ================= ПРОЦЕДУРНЫЕ ТЕКСТУРЫ И 3 ЛИЦА СКРИМЕРА =================
 function createWallTexture() {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
@@ -606,17 +717,13 @@ function createFloorTexture() {
     return tex;
 }
 
-// Органическая текстура плоти, вен и шрамов для монстра
 function createMonsterSkinTexture() {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-
-    // Бледно-серая мертвенная база
     ctx.fillStyle = '#7e716b';
     ctx.fillRect(0, 0, 512, 512);
 
-    // Пятна гнили и синяки
     for (let i = 0; i < 90; i++) {
         const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 55;
         const g = ctx.createRadialGradient(x, y, 2, x, y, r);
@@ -626,14 +733,12 @@ function createMonsterSkinTexture() {
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Ветвящиеся тёмно-багровые вены и шрамы
     ctx.lineCap = 'round';
     for (let v = 0; v < 65; v++) {
         let vx = Math.random() * 512, vy = Math.random() * 512;
         ctx.strokeStyle = Math.random() > 0.3 ? 'rgba(85, 10, 15, 0.55)' : 'rgba(25, 15, 18, 0.5)';
         ctx.lineWidth = 0.8 + Math.random() * 2.2;
-        ctx.beginPath();
-        ctx.moveTo(vx, vy);
+        ctx.beginPath(); ctx.moveTo(vx, vy);
         for (let s = 0; s < 7; s++) {
             vx += (Math.random() - 0.5) * 42;
             vy += (Math.random() - 0.5) * 42;
@@ -642,7 +747,6 @@ function createMonsterSkinTexture() {
         ctx.stroke();
     }
 
-    // Мелкие поры и бугры
     for (let p = 0; p < 3000; p++) {
         ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,235,225,0.06)' : 'rgba(10,5,5,0.12)';
         ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
@@ -650,31 +754,107 @@ function createMonsterSkinTexture() {
     return new THREE.CanvasTexture(c);
 }
 
-function drawScreamerFace() {
+// 3 РАЗНЫХ ПРОЦЕДУРНЫХ ЛИЦА ДЛЯ СКРИМЕРА
+function drawScreamerFace(variant = 0) {
     const c = document.getElementById('screamer-face');
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, 600, 600);
-    const g = ctx.createRadialGradient(300, 290, 40, 300, 300, 250);
-    g.addColorStop(0, '#d8c8be'); g.addColorStop(0.65, '#4b1e1e'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(300, 300, 195, 265, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#050000';
-    ctx.beginPath(); ctx.ellipse(215, 220, 48, 56, -0.2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(385, 220, 48, 56, 0.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ff1e1e'; ctx.shadowColor = '#ff0000'; ctx.shadowBlur = 24;
-    ctx.beginPath(); ctx.arc(218, 225, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(382, 225, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(218, 225, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(382, 225, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#040000';
-    ctx.beginPath(); ctx.ellipse(300, 425, 105, 130, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ece6d2';
-    for (let i = -4; i <= 4; i++) {
-        const tx = 300 + i * 21;
-        ctx.beginPath(); ctx.moveTo(tx - 9, 315 + Math.abs(i) * 6); ctx.lineTo(tx, 375 + Math.random() * 20); ctx.lineTo(tx + 9, 315 + Math.abs(i) * 6); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(tx - 9, 535 - Math.abs(i) * 6); ctx.lineTo(tx, 465 - Math.random() * 20); ctx.lineTo(tx + 9, 535 - Math.abs(i) * 6); ctx.fill();
+
+    if (variant === 0) {
+        // ВАРИАНТ 1: Обескровленный сталкер с кровавыми подтёками
+        const g = ctx.createRadialGradient(300, 290, 40, 300, 300, 250);
+        g.addColorStop(0, '#dfd2c8'); g.addColorStop(0.65, '#4b1e1e'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(300, 300, 190, 270, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Провалы глаз и кровавые слёзы
+        ctx.fillStyle = '#050000';
+        ctx.beginPath(); ctx.ellipse(215, 215, 48, 58, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(385, 215, 48, 58, 0.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = 'rgba(140, 0, 0, 0.8)';
+        ctx.fillRect(202, 255, 16, 130); ctx.fillRect(382, 255, 16, 145);
+
+        ctx.fillStyle = '#ff1e1e'; ctx.shadowColor = '#ff0000'; ctx.shadowBlur = 24;
+        ctx.beginPath(); ctx.arc(218, 220, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(382, 220, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Вертикально разорванная пасть
+        ctx.fillStyle = '#040000';
+        ctx.beginPath(); ctx.ellipse(300, 430, 95, 145, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ece6d2';
+        for (let i = -4; i <= 4; i++) {
+            const tx = 300 + i * 19;
+            ctx.beginPath(); ctx.moveTo(tx - 8, 305 + Math.abs(i) * 7); ctx.lineTo(tx, 375 + Math.random() * 20); ctx.lineTo(tx + 8, 305 + Math.abs(i) * 7); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(tx - 8, 555 - Math.abs(i) * 7); ctx.lineTo(tx, 485 - Math.random() * 20); ctx.lineTo(tx + 8, 555 - Math.abs(i) * 7); ctx.fill();
+        }
+    } else if (variant === 1) {
+        // ВАРИАНТ 2: Оголённый череп с тремя рядами игл
+        const g = ctx.createRadialGradient(300, 280, 30, 300, 300, 240);
+        g.addColorStop(0, '#c8bfa8'); g.addColorStop(0.55, '#5c4d3c'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(300, 270, 205, 230, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Огромные пустые глазницы
+        ctx.fillStyle = '#020000';
+        ctx.beginPath(); ctx.arc(210, 225, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(390, 225, 56, 0, Math.PI * 2); ctx.fill();
+
+        // Носовой провал черепа
+        ctx.beginPath();
+        ctx.moveTo(300, 275); ctx.lineTo(278, 335); ctx.lineTo(322, 335);
+        ctx.fill();
+
+        // Горящие белые точки в глубине
+        ctx.fillStyle = '#fff'; ctx.shadowColor = '#ff2222'; ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(210, 225, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(390, 225, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Оскал на всё лицо
+        ctx.fillStyle = '#060000';
+        ctx.beginPath(); ctx.ellipse(300, 440, 145, 110, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e5dec9';
+        for (let i = -6; i <= 6; i++) {
+            const tx = 300 + i * 20;
+            ctx.beginPath(); ctx.moveTo(tx - 7, 345); ctx.lineTo(tx, 425); ctx.lineTo(tx + 7, 345); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(tx - 7, 535); ctx.lineTo(tx, 455); ctx.lineTo(tx + 7, 535); ctx.fill();
+        }
+    } else {
+        // ВАРИАНТ 3: Апекс-Мутант (чёрная плоть + костяные шипы сквозь лицо)
+        const g = ctx.createRadialGradient(300, 300, 40, 300, 300, 260);
+        g.addColorStop(0, '#2b090d'); g.addColorStop(0.7, '#0a0203'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(300, 300, 215, 275, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Костяные шипы, прорывающие голову
+        ctx.fillStyle = '#d8cfb8';
+        [[-140, 140, -0.6], [140, 140, 0.6], [-170, 310, -1.1], [170, 310, 1.1]].forEach(([ox, oy, ang]) => {
+            ctx.save();
+            ctx.translate(300 + ox, oy);
+            ctx.rotate(ang);
+            ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(0, -110); ctx.lineTo(18, 0); ctx.fill();
+            ctx.restore();
+        });
+
+        // Четыре алых глаза
+        ctx.fillStyle = '#ff0022'; ctx.shadowColor = '#ff0022'; ctx.shadowBlur = 22;
+        [[215, 200, 15], [385, 200, 15], [240, 255, 9], [360, 255, 9]].forEach(([ex, ey, er]) => {
+            ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+
+        // Хищная пасть
+        ctx.fillStyle = '#3d0008';
+        ctx.beginPath(); ctx.ellipse(300, 420, 130, 135, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f2ebd9';
+        for (let i = -5; i <= 5; i++) {
+            const tx = 300 + i * 21;
+            ctx.beginPath(); ctx.moveTo(tx - 9, 300); ctx.lineTo(tx + 4, 415); ctx.lineTo(tx + 9, 300); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(tx - 9, 540); ctx.lineTo(tx - 4, 425); ctx.lineTo(tx + 9, 540); ctx.fill();
+        }
     }
 }
 
@@ -720,7 +900,7 @@ function initScene() {
     buildMap();
     buildMonster();
     buildDust();
-    drawScreamerFace();
+    drawScreamerFace(0);
 }
 
 function buildDust() {
@@ -842,13 +1022,11 @@ function buildMonster() {
     const eyeSocketMat = new THREE.MeshBasicMaterial({ color: 0x040000 });
     const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xff1a1a });
 
-    // Основной сутулый корпус (группа для наклона вперёд при охоте)
     const bodyRig = new THREE.Group();
     bodyRig.position.y = 1.05;
     monsterParts.bodyRig = bodyRig;
     monsterGroup.add(bodyRig);
 
-    // Таз и брюшная полость (истощённая, впалая)
     const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.35, 10), fleshMat);
     pelvis.position.y = 0.05;
     bodyRig.add(pelvis);
@@ -858,7 +1036,6 @@ function buildMonster() {
     abdomen.rotation.x = 0.14;
     bodyRig.add(abdomen);
 
-    // Грудная клетка с пульсирующим ядром внутри
     const chest = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), fleshMat);
     chest.scale.set(0.95, 1.25, 0.78);
     chest.position.set(0, 0.85, 0.1);
@@ -870,7 +1047,6 @@ function buildMonster() {
     monsterParts.heartCore = heartCore;
     bodyRig.add(heartCore);
 
-    // Выступающие рёбра (6 пар)
     for (let r = 0; r < 6; r++) {
         const yOff = 0.56 + r * 0.095;
         const width = 0.22 + Math.sin((r / 5) * Math.PI) * 0.11;
@@ -883,7 +1059,6 @@ function buildMonster() {
         });
     }
 
-    // Выступающий позвоночник и эволюционные костяные шипы на спине
     for (let v = 0; v < 9; v++) {
         const vy = 0.22 + v * 0.11;
         const vz = -0.14 + Math.sin(v * 0.3) * 0.05;
@@ -892,7 +1067,6 @@ function buildMonster() {
         vertebra.rotation.x = -Math.PI / 2.2;
         bodyRig.add(vertebra);
 
-        // Мутационные шипы (скрыты на 0 стадии, вырастают при эволюции)
         if (v >= 3) {
             const spike = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.52, 5), boneMat);
             spike.position.set(0, vy + 0.03, vz - 0.04);
@@ -903,7 +1077,6 @@ function buildMonster() {
         }
     }
 
-    // Плечевые мутационные щупальца (появляются на 2+ стадии эволюции)
     [-1, 1].forEach(side => {
         const tendril = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.045, 0.95, 6), darkFleshMat);
         tendril.position.set(side * 0.32, 1.05, -0.05);
@@ -914,7 +1087,6 @@ function buildMonster() {
         monsterParts.tendrils.push(tendril);
     });
 
-    // Жуткая вытянутая голова с подвижной челюстью
     const head = new THREE.Group();
     head.position.set(0, 1.28, 0.26);
     monsterParts.head = head;
@@ -924,12 +1096,10 @@ function buildMonster() {
     cranium.scale.set(0.82, 1.32, 1.05);
     head.add(cranium);
 
-    // Скулы и надбровные дуги
     const brow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.16), fleshMat);
     brow.position.set(0, 0.11, 0.18);
     head.add(brow);
 
-    // Глубокие глазницы и светящиеся зрачки
     [-0.088, 0.088].forEach(x => {
         const socket = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), eyeSocketMat);
         socket.scale.set(1.1, 1.25, 0.7);
@@ -939,7 +1109,6 @@ function buildMonster() {
         head.add(socket, pupil);
     });
 
-    // Верхняя челюсть и игольчатые зубы
     for (let i = -3; i <= 3; i++) {
         const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.075 + (Math.abs(i) % 2) * 0.02, 4), boneMat);
         tooth.position.set(i * 0.032, -0.11, 0.23 - Math.abs(i) * 0.012);
@@ -947,7 +1116,6 @@ function buildMonster() {
         head.add(tooth);
     }
 
-    // Подвижная нижняя челюсть (открывается сильнее при погоне!)
     const jawGroup = new THREE.Group();
     jawGroup.position.set(0, -0.13, 0.08);
     monsterParts.jaw = jawGroup;
@@ -965,7 +1133,6 @@ function buildMonster() {
         jawGroup.add(bTooth);
     }
 
-    // Многосуставные длинные руки с когтями
     [-1, 1].forEach(side => {
         const shoulder = new THREE.Group();
         shoulder.position.set(side * 0.34, 1.02, 0.12);
@@ -985,7 +1152,6 @@ function buildMonster() {
         forearm.position.y = -0.36;
         elbow.add(forearm);
 
-        // Ладонь и 4 длинных изогнутых когтя
         const hand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.04), darkFleshMat);
         hand.position.y = -0.74;
         elbow.add(hand);
@@ -1002,7 +1168,6 @@ function buildMonster() {
         bodyRig.add(shoulder);
     });
 
-    // Жилистые двусоставные ноги
     [-1, 1].forEach(side => {
         const hip = new THREE.Group();
         hip.position.set(side * 0.16, 1.02, 0);
@@ -1030,14 +1195,12 @@ function buildMonster() {
     scene.add(monsterGroup);
 }
 
-// Применение стадии эволюции (0..4)
 function setMonsterEvolution(stage, announce = false) {
     evolutionStage = Math.min(4, stage);
     const roman = ['I', 'II', 'III', 'IV', 'V'][evolutionStage];
     const badge = document.getElementById('evo-badge');
     badge.textContent = `МУТАЦИЯ: ${roman}`;
 
-    // Рост костяных шипов и плечевых щупалец
     const spikeScale = 0.2 + evolutionStage * 0.35;
     monsterParts.spikes.forEach((sp, i) => {
         const s = evolutionStage === 0 ? 0.01 : spikeScale * (1 + (i % 2) * 0.25);
@@ -1049,7 +1212,6 @@ function setMonsterEvolution(stage, announce = false) {
         t.scale.set(tendrilScale, tendrilScale, tendrilScale);
     });
 
-    // Усиление жуткой ауры и ядра
     monsterAura.intensity = 1.6 + evolutionStage * 0.45;
     monsterAura.distance = 8 + evolutionStage * 1.2;
 
@@ -1145,17 +1307,18 @@ function triggerUVFlash() {
     const angle = lookDir.angleTo(toMonster);
 
     if (dist < 10.5 && angle < Math.PI / 2.6 && hasLineOfSight(playerPos, monsterPos)) {
-        // Иммунитет от эволюции сокращает время оглушения
         const actualStun = Math.max(0.9, diffCfg.stunDuration - evolutionStage * 0.25);
         aiState = 'STUNNED';
         aiTimer = actualStun;
         monsterPath = [];
+        playMonsterGrowl(dist, true);
         showAlert(`СУЩЕСТВО ОСЛЕПЛЕНО НА ${actualStun.toFixed(1)} СЕК!`);
     }
 }
 
-// ================= СКРИМЕР =================
+// ================= СКРИМЕР (ВАРИАТИВНЫЙ) =================
 function triggerHallucination() {
+    drawScreamerFace(Math.floor(Math.random() * 3));
     playGlitchBurst();
     const faceOverlay = document.getElementById('screamer-overlay');
     faceOverlay.style.display = 'flex';
@@ -1169,15 +1332,19 @@ function triggerScreamer() {
     isPlaying = false;
     try { document.exitPointerLock(); } catch (e) {}
 
+    // Выбираем вариант скримера (на высоких мутациях чаще выпадает Апекс-Мутант)
+    const variant = evolutionStage >= 3 ? 2 : Math.floor(Math.random() * 3);
+    drawScreamerFace(variant);
+    playScreamerSound(variant);
+
     document.getElementById('hud').style.display = 'none';
     document.getElementById('danger-overlay').style.opacity = '0.8';
-    playScreamerSound();
 
     const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, yaw, 0));
     monsterGroup.position.copy(camera.position).add(forward.multiplyScalar(0.92));
     monsterGroup.position.y = camera.position.y - 2.3;
     monsterGroup.lookAt(camera.position.x, monsterGroup.position.y, camera.position.z);
-    monsterParts.jaw.rotation.x = 0.55;
+    monsterParts.jaw.rotation.x = 0.58;
 
     camera.lookAt(monsterGroup.position.x, monsterGroup.position.y + 2.32, monsterGroup.position.z);
     flashlight.intensity = 0;
@@ -1200,7 +1367,7 @@ function triggerScreamer() {
 
         const sFace = document.getElementById('screamer-face');
         sFace.style.transform = `scale(${1.15 + Math.random()*0.3}) translate(${(Math.random()-0.5)*45}px, ${(Math.random()-0.5)*45}px) rotate(${(Math.random()-0.5)*14}deg)`;
-        faceOverlay.style.opacity = ticks % 2 === 0 ? '0.9' : '0.4';
+        faceOverlay.style.opacity = ticks % 2 === 0 ? '0.92' : '0.42';
 
         monsterParts.head.rotation.z = (Math.random() - 0.5) * 0.65;
         renderer.render(scene, camera);
@@ -1227,11 +1394,9 @@ function showAlert(msg) {
 function updateMonsterAI(dt, distToPlayer, noiseRadius) {
     const badge = document.getElementById('ai-state-badge');
 
-    // Пульсация сердца внутри грудной клетки монстра
     const corePulse = 1 + Math.sin(elapsedTime * (6 + evolutionStage * 2)) * 0.22;
     monsterParts.heartCore.scale.set(corePulse, corePulse, corePulse);
 
-    // Анимация щупалец при мутации
     monsterParts.tendrils.forEach((t, idx) => {
         if (evolutionStage >= 2) {
             t.rotation.x = -0.35 + Math.sin(elapsedTime * 5 + idx * 2) * 0.25;
@@ -1247,7 +1412,8 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
         badge.style.color = '#4bcffa';
         if (aiTimer <= 0) {
             aiState = 'INVESTIGATE';
-            aiTimer = 3.0;
+            aiTimer = 3.2;
+            investigateSoundTimer = 0.1;
             monsterAura.color.setHex(0xff1a1a);
         }
         return;
@@ -1266,14 +1432,18 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
     const canHear = distToPlayer < effectiveNoise;
 
     if (canSee) {
-        if (aiState !== 'CHASE') playMonsterAlert();
+        if (aiState !== 'CHASE') {
+            playMonsterGrowl(distToPlayer, true); // Яростный рык при обнаружении
+        }
         aiState = 'CHASE';
         aiTimer = diffCfg.memoryTime;
         lastKnownPlayerPos.copy(playerPos);
     } else if (canHear) {
         if (aiState === 'PATROL') {
             aiState = 'INVESTIGATE';
-            aiTimer = 4.5;
+            aiTimer = 4.6;
+            playInvestigateSound(distToPlayer); // Сразу щёлкает и принюхивается, услышав шум
+            investigateSoundTimer = 1.5;
         }
         lastKnownPlayerPos.copy(playerPos);
     }
@@ -1290,7 +1460,9 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
             aiTimer -= dt;
             if (aiTimer <= 0) {
                 aiState = 'INVESTIGATE';
-                aiTimer = 3.5;
+                aiTimer = 3.8;
+                playInvestigateSound(distToPlayer);
+                investigateSoundTimer = 1.4;
             }
         }
     } else if (aiState === 'INVESTIGATE') {
@@ -1298,9 +1470,17 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
         badge.style.color = '#ffd32a';
         speed = (diffCfg.basePatrolSpeed + diffCfg.baseChaseSpeed) * 0.5;
         targetGoal = lastKnownPlayerPos;
+
+        // Регулярные звуки поиска следа (щелчки + принюхивание)
+        investigateSoundTimer -= dt;
+        if (investigateSoundTimer <= 0) {
+            playInvestigateSound(distToPlayer);
+            investigateSoundTimer = 1.35 + Math.random() * 0.45;
+        }
+
         if (monsterPos.distanceTo(new THREE.Vector3(lastKnownPlayerPos.x, 0, lastKnownPlayerPos.z)) < 1.2) {
             aiTimer -= dt;
-            monsterGroup.rotation.y += dt * 2.4;
+            monsterGroup.rotation.y += dt * 2.5;
             if (aiTimer <= 0) aiState = 'PATROL';
         }
     } else {
@@ -1311,6 +1491,13 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
             const rnd = patrolPoints[Math.floor(Math.random() * patrolPoints.length)];
             monsterPath = findPathBFS(monsterPos, rnd);
         }
+    }
+
+    // Периодическое утробное рычание монстра во время патруля или погони
+    growlTimer -= dt;
+    if (growlTimer <= 0 && aiState !== 'INVESTIGATE') {
+        playMonsterGrowl(distToPlayer, aiState === 'CHASE');
+        growlTimer = aiState === 'CHASE' ? (2.2 + Math.random() * 1.4) : (4.5 + Math.random() * 3.5);
     }
 
     pathTimer -= dt;
@@ -1348,33 +1535,21 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
         }
     }
 
-    // Жуткое хриплое дыхание, когда монстр рядом
-    raspTimer -= dt;
-    if (raspTimer <= 0 && distToPlayer < 15) {
-        playMonsterRasp(distToPlayer);
-        raspTimer = aiState === 'CHASE' ? 1.1 : 2.2;
-    }
-
-    // Биомеханическая анимация тела, когтей, челюсти и тиков головы
     monsterGroup.position.copy(monsterPos);
     const isChasing = aiState === 'CHASE';
     const animRate = isChasing ? 12 : 6.5;
 
-    // Наклон корпуса вперёд при охоте
-    const targetLean = isChasing ? 0.32 : 0.08;
+    const targetLean = isChasing ? 0.32 : (aiState === 'INVESTIGATE' ? 0.2 : 0.08);
     monsterParts.bodyRig.rotation.x += (targetLean - monsterParts.bodyRig.rotation.x) * Math.min(1, dt * 8);
 
-    // Раскрытие нижней челюсти
-    const targetJaw = isChasing ? 0.45 : (0.1 + Math.sin(elapsedTime * 3) * 0.05);
+    const targetJaw = isChasing ? 0.45 : (aiState === 'INVESTIGATE' ? 0.25 : 0.1 + Math.sin(elapsedTime * 3) * 0.05);
     monsterParts.jaw.rotation.x += (targetJaw - monsterParts.jaw.rotation.x) * Math.min(1, dt * 10);
 
-    // Движение ног и вытянутых когтистых рук
     monsterParts.leftLeg.rotation.x = Math.sin(elapsedTime * animRate) * 0.58;
     monsterParts.rightLeg.rotation.x = -Math.sin(elapsedTime * animRate) * 0.58;
     monsterParts.leftArm.rotation.x = (isChasing ? -1.15 : -0.65) + Math.cos(elapsedTime * animRate) * 0.35;
     monsterParts.rightArm.rotation.x = (isChasing ? -1.15 : -0.65) - Math.cos(elapsedTime * animRate) * 0.35;
 
-    // Жуткий судорожный тик головы
     const twitch = Math.sin(elapsedTime * 23) * Math.cos(elapsedTime * 37) > 0.72 ? (Math.random() - 0.5) * 0.55 : 0;
     monsterParts.head.rotation.z = Math.sin(elapsedTime * 8) * 0.14 + twitch;
 }
@@ -1384,6 +1559,13 @@ function update(dt) {
     const mins = String(Math.floor(elapsedTime / 60)).padStart(2, '0');
     const secs = String(Math.floor(elapsedTime % 60)).padStart(2, '0');
     document.getElementById('timer-text').textContent = `${mins}:${secs}`;
+
+    // Фоновые звуки комплекса
+    ambienceTimer -= dt;
+    if (ambienceTimer <= 0) {
+        playFacilityAmbience();
+        ambienceTimer = 11 + Math.random() * 10;
+    }
 
     if (keys['ArrowLeft']) yaw += 2.2 * dt;
     if (keys['ArrowRight']) yaw -= 2.2 * dt;
@@ -1518,7 +1700,6 @@ function interact() {
             document.getElementById('obj-text').textContent =
                 collected < totalItems ? `Собрать ящики: ${collected} / ${totalItems}` : `БЕГИТЕ К ЗЕЛЁНОЙ ДВЕРИ ЛИФТА!`;
 
-            // Эволюция существа при каждом подобранном ящике
             setMonsterEvolution(diffCfg.startEvolution + collected, true);
 
             if (collected === 2) triggerHallucination();

@@ -36,10 +36,6 @@
             position: fixed; inset: 0; pointer-events: none; z-index: 45;
             background: #ffffff; opacity: 0; transition: opacity 0.25s;
         }
-        #effect-overlay {
-            position: fixed; inset: 0; pointer-events: none; z-index: 7;
-            opacity: 0; transition: opacity 0.3s;
-        }
         #screamer-overlay {
             position: fixed; inset: 0; pointer-events: none; z-index: 50;
             display: none; align-items: center; justify-content: center;
@@ -81,7 +77,7 @@
             background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.28);
             color: #e4e4e4; font-family: inherit; font-size: 10px; padding: 4px 8px; cursor: pointer;
         }
-        .mini-btn:active { background: #ff4757; color: #000; }
+        .mini-btn:hover, .mini-btn:active { background: #2ed573; color: #000; border-color: #2ed573; }
 
         #bars-box { bottom: 14px; left: 14px; width: 260px; transition: bottom 0.2s; }
         .bar-label { font-size: 10px; color: #bbc; margin-bottom: 3px; display: flex; justify-content: space-between; }
@@ -91,7 +87,7 @@
         #stamina-fill { background: #4bcffa; width: 100%; }
         #noise-fill { background: #ff6b81; width: 0%; }
 
-        /* Панель способностей Монстра (внизу по центру) */
+        /* Панель способностей Монстра */
         #monster-abilities-hud {
             position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
             display: none; gap: 10px;
@@ -100,14 +96,13 @@
             width: 128px; padding: 8px 10px;
             background: rgba(15, 5, 8, 0.86);
             border: 1px solid rgba(255, 71, 87, 0.55);
-            text-align: center; position: relative; overflow: hidden;
+            text-align: center;
         }
         .ab-slot.ready { border-color: #2ed573; box-shadow: 0 0 12px rgba(46, 213, 115, 0.3); }
         .ab-key { font-size: 10px; color: #ffd32a; font-weight: bold; }
         .ab-name { font-size: 11px; color: #fff; margin: 2px 0; font-weight: bold; }
         .ab-cd { font-size: 10px; color: #9ab; }
 
-        /* Полоска починки генератора */
         #repair-box {
             position: absolute; top: 56%; left: 50%; transform: translateX(-50%);
             width: 240px; padding: 8px 12px; background: rgba(0,0,0,0.88);
@@ -161,37 +156,38 @@
             position: fixed; inset: 0; z-index: 60;
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
             background: radial-gradient(circle at center, #111620 0%, #030406 90%);
-            text-align: center; padding: 18px 14px; overflow-y: auto;
+            text-align: center; padding: 16px 14px; overflow-y: auto;
         }
         .screen h1 {
-            font-size: clamp(24px, 4.2vw, 42px); letter-spacing: 4px;
-            color: #fff; text-shadow: 0 0 20px rgba(255, 50, 50, 0.75); margin-bottom: 6px;
+            font-size: clamp(22px, 4vw, 38px); letter-spacing: 4px;
+            color: #fff; text-shadow: 0 0 20px rgba(255, 50, 50, 0.75); margin-bottom: 4px;
         }
         .lobby-container {
-            width: 100%; max-width: 880px;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+            width: 100%; max-width: 960px;
+            display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px;
             margin-top: 10px; text-align: left;
         }
-        @media (max-width: 720px) { .lobby-container { grid-template-columns: 1fr; } }
+        @media (max-width: 760px) { .lobby-container { grid-template-columns: 1fr; } }
 
         .panel {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.16);
-            padding: 14px;
+            padding: 13px;
         }
         .panel-title {
-            font-size: 12px; color: #ffd32a; letter-spacing: 2px;
-            margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 5px;
+            font-size: 12px; color: #ffd32a; letter-spacing: 1.5px;
+            margin-bottom: 9px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 5px;
+            display: flex; justify-content: space-between; align-items: center;
         }
-        .field-row { margin-bottom: 10px; font-size: 12px; }
+        .field-row { margin-bottom: 9px; font-size: 12px; }
         .field-row label { display: block; color: #9ab; margin-bottom: 4px; font-size: 11px; }
         input[type="text"], select {
-            width: 100%; padding: 8px 10px; background: #090d14;
+            width: 100%; padding: 7px 10px; background: #090d14;
             border: 1px solid rgba(255,255,255,0.28); color: #fff; font-family: inherit; font-size: 13px;
         }
-        .role-cards, .monster-cards { display: flex; gap: 8px; flex-wrap: wrap; }
+        .role-cards, .monster-cards { display: flex; gap: 7px; flex-wrap: wrap; }
         .sel-card {
-            flex: 1; min-width: 115px; padding: 9px;
+            flex: 1; min-width: 110px; padding: 8px;
             background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.18);
             cursor: pointer; transition: 0.2s;
         }
@@ -202,12 +198,12 @@
         .sel-card[data-role="survivor"].active {
             border-color: #2ed573; background: rgba(46, 213, 115, 0.16);
         }
-        .sel-card-title { font-size: 12px; font-weight: bold; color: #fff; margin-bottom: 3px; }
-        .sel-card-desc { font-size: 10px; color: #9aa6b2; line-height: 1.3; }
+        .sel-card-title { font-size: 11px; font-weight: bold; color: #fff; margin-bottom: 3px; }
+        .sel-card-desc { font-size: 10px; color: #9aa6b2; line-height: 1.25; }
 
         .net-row { display: flex; gap: 8px; margin-top: 6px; }
         .btn {
-            padding: 11px 20px; font-size: 13px; font-family: inherit; letter-spacing: 2px;
+            padding: 10px 18px; font-size: 12px; font-family: inherit; letter-spacing: 1.5px;
             background: rgba(255, 71, 87, 0.16); color: #fff; border: 1px solid #ff4757;
             cursor: pointer; transition: 0.2s; text-transform: uppercase;
         }
@@ -216,12 +212,33 @@
         .btn-green:hover { background: #2ed573; color: #000; }
 
         #room-code-box {
-            margin-top: 8px; padding: 8px; background: rgba(46, 213, 115, 0.1);
-            border: 1px dashed #2ed573; font-size: 12px; color: #2ed573; display: none;
+            margin-top: 8px; padding: 8px 10px; background: rgba(46, 213, 115, 0.12);
+            border: 1px dashed #2ed573; font-size: 13px; color: #2ed573; display: none;
+            align-items: center; justify-content: space-between;
         }
+        .big-code { font-size: 20px; font-weight: bold; letter-spacing: 4px; color: #fff; }
+
+        /* Список публичных онлайн-комнат */
+        #public-rooms-box {
+            margin-top: 8px; background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px; max-height: 135px; overflow-y: auto;
+        }
+        .room-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 6px 8px; margin-bottom: 5px;
+            background: rgba(255, 255, 255, 0.05); border-left: 3px solid #2ed573;
+            font-size: 11px;
+        }
+        .room-item:last-child { margin-bottom: 0; }
+        .room-code-pill {
+            background: #2ed573; color: #000; font-weight: bold;
+            padding: 2px 6px; letter-spacing: 1px; font-size: 12px;
+        }
+
         #lobby-players-list {
-            margin-top: 8px; font-size: 12px; color: #d0d8e0; line-height: 1.6;
-            max-height: 110px; overflow-y: auto;
+            margin-top: 8px; font-size: 11px; color: #d0d8e0; line-height: 1.5;
+            max-height: 90px; overflow-y: auto;
         }
         #end-screen, #pause-screen { display: none; justify-content: center; }
     </style>
@@ -232,7 +249,6 @@
 <div id="scanlines"></div>
 <div id="danger-overlay"></div>
 <div id="flash-bang"></div>
-<div id="effect-overlay"></div>
 <div id="screamer-overlay">
     <canvas id="screamer-face" width="600" height="600"></canvas>
 </div>
@@ -240,99 +256,104 @@
 <!-- ЛОББИ МУЛЬТИПЛЕЕРА -->
 <div id="lobby-screen" class="screen">
     <h1>СЕКТОР-09 // MULTIPLAYER</h1>
-    <p style="font-size:12px; color:#9ab; max-width:740px;">Асимметричный хоррор: <b>1 игрок — Монстр со способностями</b>, остальные — <b>Оперативники с разными квестами</b>. Можно играть по сети (по коду комнаты) или сразу запустить матч с AI-ботами.</p>
+    <p style="font-size:12px; color:#9ab;">Создайте комнату с <b>4-значным кодом</b> или выберите открытый сервер из списка ниже.</p>
 
     <div class="lobby-container">
         <!-- Левая колонка: Профиль, Роль и Выбор Монстра -->
         <div class="panel">
-            <div class="panel-title">1. ВАШ ПРОФИЛЬ И РОЛЬ</div>
+            <div class="panel-title">1. ПРОФИЛЬ И ВЫБОР РОЛИ</div>
             <div class="field-row">
                 <label>ПОЗЫВНОЙ ИГРОКА</label>
                 <input type="text" id="player-name-input" value="Оперативник" maxlength="16">
             </div>
 
             <div class="field-row">
-                <label>ВЫБЕРИТЕ СТОРОНУ</label>
+                <label>СТОРОНА В МАТЧЕ</label>
                 <div class="role-cards" id="role-selector">
                     <div class="sel-card active" data-role="survivor">
                         <div class="sel-card-title" style="color:#2ed573;">ОПЕРАТИВНИК</div>
-                        <div class="sel-card-desc">Выполняйте квесты, чините генераторы, слепите монстра УФ-вспышкой.</div>
+                        <div class="sel-card-desc">Выполняйте квесты, чините генераторы, слепите УФ-вспышкой.</div>
                     </div>
                     <div class="sel-card" data-role="monster">
                         <div class="sel-card-title" style="color:#ff4757;">МОНСТР (ОХОТНИК)</div>
-                        <div class="sel-card-desc">Охотьтесь на игроков, используйте 3 уникальные способности и устраивайте засады.</div>
+                        <div class="sel-card-desc">Охотьтесь на игроков, используйте 3 уникальные способности.</div>
                     </div>
                 </div>
             </div>
 
             <div class="field-row">
-                <label id="monster-select-label">МОНСТР В МАТЧЕ (СПОСОБНОСТИ И ВИЗУАЛ)</label>
+                <label>МОНСТР В МАТЧЕ (ВИЗУАЛ И СПОСОБНОСТИ)</label>
                 <div class="monster-cards" id="monster-selector">
                     <div class="sel-card active" data-monster="chimera">
                         <div class="sel-card-title" style="color:#ff6b81;">ХИМЕРА-09</div>
-                        <div class="sel-card-desc">[Q] Рывок<br>[E] Эхо-поиск<br>[R] Ярость (анти-УФ)</div>
+                        <div class="sel-card-desc">[Q] Рывок<br>[E] Эхо-поиск<br>[R] Ярость</div>
                     </div>
                     <div class="sel-card" data-monster="bacteria">
                         <div class="sel-card-title" style="color:#ffd32a;">ЧЁРНАЯ БАКТЕРИЯ</div>
-                        <div class="sel-card-desc">[Q] Фазовый скачок<br>[E] Глушение света<br>[R] Ловушка аномалии</div>
+                        <div class="sel-card-desc">[Q] Фаза-скачок<br>[E] Помехи света<br>[R] Ловушка</div>
                     </div>
                     <div class="sel-card" data-monster="wraith">
                         <div class="sel-card-title" style="color:#4bcffa;">КРИО-ЖНЕЦ</div>
-                        <div class="sel-card-desc">[Q] Невидимость<br>[E] Крио-взрыв<br>[R] Морозный залп</div>
+                        <div class="sel-card-desc">[Q] Невидимость<br>[E] Крио-взрыв<br>[R] Мороз-залп</div>
                     </div>
                 </div>
             </div>
+
+            <div class="field-row">
+                <label>ЛОКАЦИЯ И РЕЖИМ КВЕСТА</label>
+                <div class="net-row">
+                    <select id="map-select">
+                        <option value="0">Глава I — Карантинный блок</option>
+                        <option value="1">Глава II — Затопленный реактор</option>
+                        <option value="2">Глава III — Ядро «Химера»</option>
+                        <option value="3">Пасхалка — Уровень 0: Закулисье</option>
+                    </select>
+                    <select id="quest-select">
+                        <option value="boxes">Сбор 5 ящиков</option>
+                        <option value="generators">Починка 4 генераторов</option>
+                        <option value="terminals">Поиск 4 ключ-карт</option>
+                        <option value="vhs">Сбор 4 VHS-кассет</option>
+                    </select>
+                </div>
+            </div>
         </div>
 
-        <!-- Правая колонка: Карта, Квест и Сетевое подключение -->
+        <!-- Правая колонка: Открытые комнаты и Подключение -->
         <div class="panel">
-            <div class="panel-title">2. ЛОКАЦИЯ, КВЕСТ И СЕТЬ (P2P)</div>
-            <div class="field-row">
-                <label>ЛОКАЦИЯ (КАРТА)</label>
-                <select id="map-select">
-                    <option value="0">Глава I — Карантинный блок</option>
-                    <option value="1">Глава II — Затопленный реактор</option>
-                    <option value="2">Глава III — Ядро «Химера»</option>
-                    <option value="3">Пасхалка — Уровень 0: Закулисье (Backrooms)</option>
-                </select>
+            <div class="panel-title">
+                <span>2. ОНЛАЙН-КОМНАТЫ (ОТКРЫТЫЙ СПИСОК)</span>
+                <button class="mini-btn" id="refresh-rooms-btn">ОБНОВИТЬ</button>
             </div>
 
-            <div class="field-row">
-                <label>РЕЖИМ КВЕСТА ДЛЯ ОПЕРАТИВНИКОВ</label>
-                <select id="quest-select">
-                    <option value="boxes">Сбор разведданных (5 чёрных ящиков)</option>
-                    <option value="generators">Перезапуск питания (починить 4 генератора)</option>
-                    <option value="terminals">Взлом протокола (найти 4 ключ-карты)</option>
-                    <option value="vhs">Аномалия VHS (собрать 4 кассеты Закулисья)</option>
-                </select>
+            <div id="public-rooms-box">
+                <div style="color:#8899aa; font-size:11px; text-align:center; padding:12px;">Поиск открытых комнат в сети...</div>
             </div>
 
-            <div class="field-row">
-                <label>СЕТЕВАЯ КОМНАТА (ИЛИ СОЛО С БОТАМИ)</label>
-                <div class="net-row">
-                    <button class="btn btn-green" id="create-room-btn" style="flex:1;">СОЗДАТЬ КОМНАТУ</button>
-                </div>
-                <div id="room-code-box">
-                    КОД КОМНАТЫ: <b id="my-room-code">...</b>
-                    <button class="mini-btn" id="copy-code-btn" style="margin-left:8px;">КОПИРОВАТЬ</button>
-                </div>
-                <div class="net-row" style="margin-top:8px;">
-                    <input type="text" id="join-code-input" placeholder="Введите код (напр. S09-1234)">
-                    <button class="btn" id="join-room-btn">ВОЙТИ</button>
-                </div>
+            <div class="net-row" style="margin-top:10px;">
+                <button class="btn btn-green" id="create-room-btn" style="flex:1;">+ СОЗДАТЬ КОМНАТУ</button>
             </div>
 
-            <div class="field-row" style="display:flex; align-items:center; gap:8px;">
+            <div id="room-code-box">
+                <div>КОД КОМНАТЫ: <span class="big-code" id="my-room-code">----</span></div>
+                <button class="mini-btn" id="copy-code-btn">КОПИРОВАТЬ</button>
+            </div>
+
+            <div class="net-row" style="margin-top:8px;">
+                <input type="text" id="join-code-input" placeholder="Или введите 4 цифры (напр. 1234)" maxlength="6">
+                <button class="btn" id="join-room-btn">ВОЙТИ ПО КОДУ</button>
+            </div>
+
+            <div class="field-row" style="display:flex; align-items:center; gap:8px; margin-top:10px;">
                 <input type="checkbox" id="fill-bots-chk" checked style="width:16px; height:16px;">
-                <label for="fill-bots-chk" style="margin:0; color:#e4e4e4; cursor:pointer;">Заполнить свободные слоты AI-ботами (до 4 игроков)</label>
+                <label for="fill-bots-chk" style="margin:0; color:#e4e4e4; cursor:pointer;">Заполнить пустые места AI-ботами (до 4 игроков)</label>
             </div>
 
-            <div id="lobby-players-list">Статус: Готов к запуску (Локальный хост)</div>
+            <div id="lobby-players-list">Статус: Локальный хост готов</div>
         </div>
     </div>
 
-    <div style="margin-top:16px;">
-        <button class="btn btn-green" id="launch-match-btn" style="padding:14px 42px; font-size:15px;">ЗАПУСТИТЬ МАТЧ</button>
+    <div style="margin-top:14px;">
+        <button class="btn btn-green" id="launch-match-btn" style="padding:13px 42px; font-size:15px;">ЗАПУСТИТЬ МАТЧ</button>
     </div>
 </div>
 
@@ -369,7 +390,6 @@
         </div>
     </div>
 
-    <!-- Полоски для Оперативника -->
     <div id="bars-box" class="hud-box">
         <div class="bar-label"><span>ФОНАРИК / УФ-ИМПУЛЬС</span><span id="bat-pct">100%</span></div>
         <div class="bar-track"><div id="battery-fill" class="bar-fill"></div></div>
@@ -379,7 +399,6 @@
         <div class="bar-track" style="margin-bottom:0;"><div id="noise-fill" class="bar-fill"></div></div>
     </div>
 
-    <!-- Способности для Монстра -->
     <div id="monster-abilities-hud">
         <div class="ab-slot ready" id="ab-slot-1">
             <div class="ab-key">[Q / 1]</div>
@@ -399,7 +418,7 @@
     </div>
 
     <div id="repair-box">
-        <div style="font-size:11px; color:#ffd32a;" id="repair-label">ПОЧИНКА ГЕНЕРАТОРА...</div>
+        <div style="font-size:11px; color:#ffd32a;">ПОЧИНКА ГЕНЕРАТОРА...</div>
         <div id="repair-fill"></div>
     </div>
 
@@ -427,6 +446,8 @@
 // ================= КОНФИГУРАЦИЯ МОНСТРОВ И КАРТ =================
 const CELL = 4.5;
 const WALL_H = 4.2;
+const ROOM_PREFIX = 's09-net-v2-';
+const DIRECTORY_HUB_ID = ROOM_PREFIX + 'hub';
 
 const MONSTER_DEFS = {
     chimera: {
@@ -558,13 +579,18 @@ const MAPS = [
 ];
 
 // ================= ГЛОБАЛЬНОЕ СОСТОЯНИЕ И СЕТЬ =================
-let scene, camera, renderer, levelGroup, dustSystem;
+let scene, camera, renderer, levelGroup;
 let flashlight, playerGlow;
 let clock = new THREE.Clock();
 
-let peer = null, myPeerId = 'local-host', isHost = true;
+let peer = null, myPeerId = 'local-host', myShortCode = '', isHost = true;
 let connections = {}; // peerId -> DataConnection
 let lobbyPlayers = {}; // id -> { id, name, role, monsterType, isBot }
+
+// Каталог открытых комнат (работает и между вкладками, и по интернету через P2P Hub)
+let dirPeer = null, dirHubConn = null, isDirectoryHub = false;
+let knownPublicRooms = {}; // code -> { code, hostName, mapIdx, questMode, count, updatedAt }
+const localRoomChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('sector09_rooms_v2') : null;
 
 let selectedRole = 'survivor';
 let selectedMonster = 'chimera';
@@ -574,7 +600,6 @@ let selectedQuestMode = 'boxes';
 let isPlaying = false, isPaused = false, matchEnded = false;
 let elapsedTime = 0, syncTimer = 0;
 
-// Локальный игрок
 let myPlayer = {
     id: 'local-host',
     name: 'Оперативник',
@@ -588,34 +613,26 @@ let myPlayer = {
     stamina: 100,
     alive: true,
     escaped: false,
-    // Баффы / дебаффы
-    slowTimer: 0,
-    blindTimer: 0,
-    jammedTimer: 0,
-    lungeTimer: 0,
-    rageTimer: 0,
-    invisTimer: 0,
-    echolocTimer: 0,
+    slowTimer: 0, blindTimer: 0, jammedTimer: 0,
+    lungeTimer: 0, rageTimer: 0, invisTimer: 0, echolocTimer: 0,
     abilityCDs: [0, 0, 0]
 };
 
-// Все сущности матча (синхронизируются хостом)
-let gameEntities = {}; // id -> state + 3D mesh
-let quests = []; // { id, x, z, progress, done, mesh, light }
+let gameEntities = {};
+let quests = [];
 let batteries = [];
 let emergencyLights = [];
-let anomalies = []; // Ловушки Чёрной Бактерии { x, z, mesh }
-let projectiles = []; // Крио-залпы { x, z, vx, vz, mesh }
-let wallhackBeacons = []; // Маяки эхолокации для монстра
+let anomalies = [];
+let projectiles = [];
+let wallhackBeacons = [];
 let exitDoor = null, exitUnlocked = false;
 let spawnPointsSurvivors = [], spawnPointMonster = new THREE.Vector3(), patrolPoints = [];
 
-// Управление
 let keys = {}, isDragging = false, lastMouseX = 0, lastMouseY = 0;
 let isTouchEnabled = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let joyTouchId = null, lookTouchId = null, joyVecX = 0, joyVecY = 0, joySprint = false, touchCrouchToggle = false;
 let lastTouchLookX = 0, lastTouchLookY = 0;
-let bobPhase = 0, stepTimer = 0, heartTimer = 0, ambienceTimer = 8, isRepairing = false;
+let bobPhase = 0, stepTimer = 0, isRepairing = false, touchRepairHeld = false;
 
 // ================= WEB AUDIO API =================
 let audioCtx, compressor, noiseBuffer, humOsc1, humOsc2, humGain;
@@ -715,7 +732,7 @@ function playSoundFX(type, dist = 0) {
     }
 }
 
-// ================= ТЕКСТУРЫ И 3D-МОДЕЛИ (ОПЕРАТИВНИК + 3 МОНСТРА) =================
+// ================= ТЕКСТУРЫ И 3D-МОДЕЛИ =================
 function createWallTexture(theme) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
@@ -752,150 +769,105 @@ function createFloorTexture(theme, cols, rows) {
     return tex;
 }
 
-// 3D-модель Оперативника (другие игроки-люди)
 function buildOperativeModel() {
     const group = new THREE.Group();
     const suitMat = new THREE.MeshStandardMaterial({ color: 0x243447, roughness: 0.6 });
     const armorMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.4, metalness: 0.4 });
     const visorMat = new THREE.MeshBasicMaterial({ color: 0x4bcffa });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.68, 0.28), suitMat);
-    torso.position.y = 1.12;
-    const vest = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.45, 0.31), armorMat);
-    vest.position.y = 1.18;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), armorMat);
-    head.position.y = 1.64;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.12), visorMat);
-    visor.position.set(0, 1.65, 0.13);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.68, 0.28), suitMat); torso.position.y = 1.12;
+    const vest = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.45, 0.31), armorMat); vest.position.y = 1.18;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), armorMat); head.position.y = 1.64;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.12), visorMat); visor.position.set(0, 1.65, 0.13);
 
     const beamLight = new THREE.SpotLight(0xfff6e5, 3.0, 18, Math.PI / 4, 0.5, 1.0);
-    beamLight.position.set(0, 1.65, 0.2);
-    beamLight.target.position.set(0, 1.4, 5);
+    beamLight.position.set(0, 1.65, 0.2); beamLight.target.position.set(0, 1.4, 5);
     group.add(beamLight, beamLight.target);
 
-    const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.78, 8), suitMat);
-    leftLeg.position.set(-0.13, 0.39, 0);
-    const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.78, 8), suitMat);
-    rightLeg.position.set(0.13, 0.39, 0);
+    const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.78, 8), suitMat); leftLeg.position.set(-0.13, 0.39, 0);
+    const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.78, 8), suitMat); rightLeg.position.set(0.13, 0.39, 0);
 
     group.add(torso, vest, head, visor, leftLeg, rightLeg);
     group.userData = { leftLeg, rightLeg, beamLight, type: 'survivor' };
     return group;
 }
 
-// 3D-модель 1: ХИМЕРА-09
 function buildChimeraModel() {
     const group = new THREE.Group();
     const fleshMat = new THREE.MeshStandardMaterial({ color: 0x856a66, roughness: 0.55 });
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xe3d8c1, roughness: 0.4 });
     const coreMat = new THREE.MeshStandardMaterial({ color: 0x660000, emissive: 0xff1111, emissiveIntensity: 1.6 });
 
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 1.05, 10), fleshMat);
-    body.position.y = 1.35; body.rotation.x = 0.22;
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 1), coreMat);
-    core.position.set(0, 1.42, 0.18);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 1.05, 10), fleshMat); body.position.y = 1.35; body.rotation.x = 0.22;
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 1), coreMat); core.position.set(0, 1.42, 0.18);
 
     for (let i = 0; i < 4; i++) {
         const spike = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.48, 5), boneMat);
-        spike.position.set(0, 1.15 + i * 0.2, -0.18);
-        spike.rotation.x = -1.1;
-        group.add(spike);
+        spike.position.set(0, 1.15 + i * 0.2, -0.18); spike.rotation.x = -1.1; group.add(spike);
     }
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), fleshMat);
-    head.scale.set(0.85, 1.3, 1.05);
-    head.position.set(0, 2.02, 0.22);
-
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), fleshMat); head.scale.set(0.85, 1.3, 1.05); head.position.set(0, 2.02, 0.22);
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
     const eL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), eyeMat); eL.position.set(-0.08, 2.06, 0.41);
     const eR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), eyeMat); eR.position.set(0.08, 2.06, 0.41);
 
-    const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.1, 8), fleshMat);
-    lArm.position.set(-0.34, 1.25, 0.2); lArm.rotation.x = -0.7;
-    const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.1, 8), fleshMat);
-    rArm.position.set(0.34, 1.25, 0.2); rArm.rotation.x = -0.7;
+    const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.1, 8), fleshMat); lArm.position.set(-0.34, 1.25, 0.2); lArm.rotation.x = -0.7;
+    const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 1.1, 8), fleshMat); rArm.position.set(0.34, 1.25, 0.2); rArm.rotation.x = -0.7;
+    const lLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.9, 8), fleshMat); lLeg.position.set(-0.15, 0.45, 0);
+    const rLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.9, 8), fleshMat); rLeg.position.set(0.15, 0.45, 0);
 
-    const lLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.9, 8), fleshMat);
-    lLeg.position.set(-0.15, 0.45, 0);
-    const rLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.9, 8), fleshMat);
-    rLeg.position.set(0.15, 0.45, 0);
-
-    const aura = new THREE.PointLight(0xff1a1a, 1.5, 7);
-    aura.position.set(0, 1.8, 0.2);
-
+    const aura = new THREE.PointLight(0xff1a1a, 1.5, 7); aura.position.set(0, 1.8, 0.2);
     group.add(body, core, head, eL, eR, lArm, rArm, lLeg, rLeg, aura);
     group.userData = { leftLeg: lLeg, rightLeg: rLeg, aura, type: 'chimera' };
     return group;
 }
 
-// 3D-модель 2: ЧЁРНАЯ БАКТЕРИЯ
 function buildBacteriaModel() {
     const group = new THREE.Group();
     const voidMat = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9, metalness: 0.2 });
     const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
-    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.65, 6), voidMat);
-    spine.position.y = 1.65;
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.65, 6), voidMat); spine.position.y = 1.65;
     group.add(spine);
 
     for (let i = 0; i < 12; i++) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16 + (i % 3) * 0.04, 0.015, 5, 10), voidMat);
-        ring.position.set(0, 1.0 + i * 0.12, 0);
-        ring.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+        ring.position.set(0, 1.0 + i * 0.12, 0); ring.rotation.set(Math.random() * 3, Math.random() * 3, 0);
         group.add(ring);
     }
 
-    const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), voidMat);
-    head.scale.set(0.75, 1.45, 0.85); head.position.set(0, 2.58, 0.08);
+    const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), voidMat); head.scale.set(0.75, 1.45, 0.85); head.position.set(0, 2.58, 0.08);
     const eL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), whiteMat); eL.position.set(-0.07, 2.64, 0.26);
     const eR = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), whiteMat); eR.position.set(0.08, 2.58, 0.26);
 
-    const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.015, 1.85, 5), voidMat);
-    lArm.position.set(-0.26, 1.35, 0.1);
-    const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.015, 1.85, 5), voidMat);
-    rArm.position.set(0.26, 1.35, 0.1);
+    const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.015, 1.85, 5), voidMat); lArm.position.set(-0.26, 1.35, 0.1);
+    const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.015, 1.85, 5), voidMat); rArm.position.set(0.26, 1.35, 0.1);
+    const lLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 1.15, 5), voidMat); lLeg.position.set(-0.14, 0.57, 0);
+    const rLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 1.15, 5), voidMat); rLeg.position.set(0.14, 0.57, 0);
 
-    const lLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 1.15, 5), voidMat);
-    lLeg.position.set(-0.14, 0.57, 0);
-    const rLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 1.15, 5), voidMat);
-    rLeg.position.set(0.14, 0.57, 0);
-
-    const aura = new THREE.PointLight(0xffffff, 0.9, 6);
-    aura.position.set(0, 2.1, 0.2);
-
+    const aura = new THREE.PointLight(0xffffff, 0.9, 6); aura.position.set(0, 2.1, 0.2);
     group.add(head, eL, eR, lArm, rArm, lLeg, rLeg, aura);
     group.userData = { leftLeg: lLeg, rightLeg: rLeg, aura, type: 'bacteria' };
     return group;
 }
 
-// 3D-модель 3: КРИО-ЖНЕЦ
 function buildWraithModel() {
     const group = new THREE.Group();
     const shroudMat = new THREE.MeshStandardMaterial({ color: 0x102a38, roughness: 0.4, transparent: true, opacity: 0.9 });
     const iceMat = new THREE.MeshStandardMaterial({ color: 0x88f7ff, emissive: 0x00d8ff, emissiveIntensity: 1.4, roughness: 0.2 });
 
-    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.75, 10, 1, true), shroudMat);
-    cloak.position.y = 1.25;
-    const skull = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 1), shroudMat);
-    skull.position.set(0, 2.25, 0.08);
+    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.75, 10, 1, true), shroudMat); cloak.position.y = 1.25;
+    const skull = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 1), shroudMat); skull.position.set(0, 2.25, 0.08);
 
-    // Ледяные рога-кристаллы
     [-1, 1].forEach(s => {
         const horn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.55, 5), iceMat);
-        horn.position.set(s * 0.16, 2.48, 0.05);
-        horn.rotation.z = -s * 0.45;
-        group.add(horn);
+        horn.position.set(s * 0.16, 2.48, 0.05); horn.rotation.z = -s * 0.45; group.add(horn);
     });
 
-    // Парящие когтистые кисти
-    const lHand = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), iceMat);
-    lHand.position.set(-0.48, 1.45, 0.35);
-    const rHand = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), iceMat);
-    rHand.position.set(0.48, 1.45, 0.35);
+    const lHand = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), iceMat); lHand.position.set(-0.48, 1.45, 0.35);
+    const rHand = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), iceMat); rHand.position.set(0.48, 1.45, 0.35);
 
-    const aura = new THREE.PointLight(0x00e5ff, 1.6, 7.5);
-    aura.position.set(0, 1.8, 0.2);
-
+    const aura = new THREE.PointLight(0x00e5ff, 1.6, 7.5); aura.position.set(0, 1.8, 0.2);
     group.add(cloak, skull, lHand, rHand, aura);
     group.userData = { leftLeg: lHand, rightLeg: rHand, aura, type: 'wraith' };
     return group;
@@ -997,9 +969,7 @@ function buildArena(mapIdx, questMode) {
             } else if (ch === 'M') {
                 spawnPointMonster.set(wx, 0, wz);
             } else if (ch === 'I') {
-                // Спавн объекта квеста в зависимости от выбранного режима
-                const qObj = createQuestObject(qIndex++, questMode, wx, wz);
-                quests.push(qObj);
+                quests.push(createQuestObject(qIndex++, questMode, wx, wz));
             } else if (ch === 'B') {
                 const mat = new THREE.MeshStandardMaterial({ color: 0x553300, emissive: 0xffcc00, emissiveIntensity: 1.0 });
                 const mesh = new THREE.Mesh(batGeo, mat); mesh.position.set(wx, 0.55, wz);
@@ -1028,36 +998,22 @@ function buildArena(mapIdx, questMode) {
 function createQuestObject(id, mode, wx, wz) {
     let geo, col;
     if (mode === 'generators') {
-        geo = new THREE.BoxGeometry(0.95, 1.25, 0.75);
-        col = 0xff8800;
+        geo = new THREE.BoxGeometry(0.95, 1.25, 0.75); col = 0xff8800;
     } else if (mode === 'terminals') {
-        geo = new THREE.BoxGeometry(0.45, 0.06, 0.32);
-        col = 0x4bcffa;
+        geo = new THREE.BoxGeometry(0.45, 0.06, 0.32); col = 0x4bcffa;
     } else if (mode === 'vhs') {
-        geo = new THREE.BoxGeometry(0.45, 0.08, 0.28);
-        col = 0xff3b3b;
+        geo = new THREE.BoxGeometry(0.45, 0.08, 0.28); col = 0xff3b3b;
     } else {
-        geo = new THREE.BoxGeometry(0.55, 0.34, 0.44);
-        col = 0x00ff66;
+        geo = new THREE.BoxGeometry(0.55, 0.34, 0.44); col = 0x00ff66;
     }
-
     const mat = new THREE.MeshStandardMaterial({ color: 0x1a1e24, emissive: col, emissiveIntensity: 1.25 });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(wx, mode === 'generators' ? 0.65 : 0.95, wz);
-    const light = new THREE.PointLight(col, 1.8, 7.5);
-    light.position.set(wx, 1.3, wz);
+    const light = new THREE.PointLight(col, 1.8, 7.5); light.position.set(wx, 1.3, wz);
     levelGroup.add(mesh, light);
-
-    return {
-        id, mode, x: wx, z: wz,
-        pos: new THREE.Vector3(wx, 1, wz),
-        progress: 0, // 0..100 (для генераторов требуется 100, для сбора — мгновенно)
-        done: false,
-        mesh, light
-    };
+    return { id, mode, x: wx, z: wz, pos: new THREE.Vector3(wx, 1, wz), progress: 0, done: false, mesh, light };
 }
 
-// ================= КОЛЛИЗИИ И BFS ПОИСК ПУТИ =================
 function isWallAt(x, z, radius = 0.42) {
     const grid = MAPS[selectedMapIdx].grid;
     const rows = grid.length, cols = grid[0].length;
@@ -1100,7 +1056,165 @@ function findPathBFS(startPos, targetPos) {
     return [];
 }
 
-// ================= СЕТЕВАЯ СИНХРОНИЗАЦИЯ (PEERJS) =================
+// ================= КАТАЛОГ ОТКРЫТЫХ КОМНАТ (СПИСОК ОНЛАЙН-СЕРВЕРОВ) =================
+function renderPublicRoomsList() {
+    const box = document.getElementById('public-rooms-box');
+    const now = Date.now();
+    // Удаляем комнаты, от которых не было сигнала > 16 сек
+    Object.keys(knownPublicRooms).forEach(code => {
+        if (now - knownPublicRooms[code].updatedAt > 16000) delete knownPublicRooms[code];
+    });
+
+    const rooms = Object.values(knownPublicRooms);
+    if (rooms.length === 0) {
+        box.innerHTML = `<div style="color:#8899aa; font-size:11px; text-align:center; padding:12px;">Нет открытых комнат. Нажмите «+ СОЗДАТЬ КОМНАТУ», чтобы стать первым хостом!</div>`;
+        return;
+    }
+
+    const questShort = { boxes: 'Ящики', generators: 'Генераторы', terminals: 'Ключ-карты', vhs: 'VHS' };
+    box.innerHTML = rooms.map(r => {
+        const mapName = MAPS[r.mapIdx] ? MAPS[r.mapIdx].name : 'Сектор-09';
+        const qName = questShort[r.questMode] || 'Квест';
+        const isMine = (r.code === myShortCode && isHost);
+        return `
+            <div class="room-item">
+                <div>
+                    <span class="room-code-pill">${r.code}</span>
+                    <b style="color:#fff; margin-left:6px;">${r.hostName}</b>
+                    <div style="color:#9ab; font-size:10px; margin-top:2px;">${mapName} &bull; ${qName} &bull; Игроков: ${r.count}/4</div>
+                </div>
+                <div>
+                    ${isMine
+                        ? `<span style="color:#ffd32a; font-size:10px;">ВАША КОМНАТА</span>`
+                        : `<button class="mini-btn" onclick="joinRoomByShortCode('${r.code}')">ВОЙТИ</button>`
+                    }
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function initRoomDirectory() {
+    if (localRoomChannel) {
+        localRoomChannel.onmessage = ev => {
+            if (ev.data && ev.data.type === 'ROOM_ANNOUNCE') {
+                knownPublicRooms[ev.data.room.code] = { ...ev.data.room, updatedAt: Date.now() };
+                renderPublicRoomsList();
+            } else if (ev.data && ev.data.type === 'ROOM_CLOSE') {
+                delete knownPublicRooms[ev.data.code];
+                renderPublicRoomsList();
+            }
+        };
+    }
+
+    if (typeof Peer === 'undefined') return;
+
+    // Пытаемся подключиться к глобальному каталогу PeerJS или стать им
+    dirPeer = new Peer();
+    dirPeer.on('open', () => {
+        connectToDirectoryHub();
+    });
+}
+
+function connectToDirectoryHub() {
+    if (!dirPeer || dirPeer.destroyed) return;
+    const conn = dirPeer.connect(DIRECTORY_HUB_ID);
+    let opened = false;
+
+    conn.on('open', () => {
+        opened = true;
+        dirHubConn = conn;
+        conn.send({ type: 'GET_ROOMS' });
+        if (isHost && myShortCode) announceMyRoom();
+    });
+
+    conn.on('data', pkt => {
+        if (pkt.type === 'ROOMS_LIST') {
+            Object.entries(pkt.rooms).forEach(([code, info]) => {
+                knownPublicRooms[code] = { ...info, updatedAt: Date.now() };
+            });
+            renderPublicRoomsList();
+        }
+    });
+
+    conn.on('close', () => {
+        dirHubConn = null;
+        setTimeout(tryBecomeDirectoryHub, 500 + Math.random() * 1000);
+    });
+
+    // Если за 2.5 сек никто не ответил — значит хаба ещё нет, становимся им сами!
+    setTimeout(() => {
+        if (!opened) {
+            try { conn.close(); } catch (e) {}
+            tryBecomeDirectoryHub();
+        }
+    }, 2500);
+}
+
+function tryBecomeDirectoryHub() {
+    if (isDirectoryHub || typeof Peer === 'undefined') return;
+    const hubCandidate = new Peer(DIRECTORY_HUB_ID);
+    const hubPeers = new Set();
+
+    hubCandidate.on('open', () => {
+        isDirectoryHub = true;
+        if (isHost && myShortCode) announceMyRoom();
+    });
+
+    hubCandidate.on('connection', c => {
+        hubPeers.add(c);
+        c.on('data', pkt => {
+            if (pkt.type === 'ANNOUNCE_ROOM') {
+                knownPublicRooms[pkt.room.code] = { ...pkt.room, updatedAt: Date.now() };
+                renderPublicRoomsList();
+                hubPeers.forEach(p => { if (p.open) p.send({ type: 'ROOMS_LIST', rooms: knownPublicRooms }); });
+            } else if (pkt.type === 'GET_ROOMS') {
+                if (c.open) c.send({ type: 'ROOMS_LIST', rooms: knownPublicRooms });
+            } else if (pkt.type === 'CLOSE_ROOM') {
+                delete knownPublicRooms[pkt.code];
+                renderPublicRoomsList();
+                hubPeers.forEach(p => { if (p.open) p.send({ type: 'ROOMS_LIST', rooms: knownPublicRooms }); });
+            }
+        });
+        c.on('close', () => hubPeers.delete(c));
+    });
+
+    hubCandidate.on('error', () => {
+        // Кто-то уже занял роль хаба — подключаемся как клиент каталога
+        setTimeout(connectToDirectoryHub, 800);
+    });
+}
+
+function announceMyRoom() {
+    if (!isHost || !myShortCode || isPlaying) return;
+    const roomInfo = {
+        code: myShortCode,
+        hostName: myPlayer.name,
+        mapIdx: selectedMapIdx,
+        questMode: selectedQuestMode,
+        count: Object.keys(lobbyPlayers).length,
+        updatedAt: Date.now()
+    };
+    knownPublicRooms[myShortCode] = roomInfo;
+    renderPublicRoomsList();
+
+    if (localRoomChannel) localRoomChannel.postMessage({ type: 'ROOM_ANNOUNCE', room: roomInfo });
+    if (dirHubConn && dirHubConn.open) dirHubConn.send({ type: 'ANNOUNCE_ROOM', room: roomInfo });
+}
+
+setInterval(() => {
+    if (isHost && myShortCode && !isPlaying) announceMyRoom();
+    renderPublicRoomsList();
+}, 4000);
+
+window.addEventListener('beforeunload', () => {
+    if (isHost && myShortCode) {
+        if (localRoomChannel) localRoomChannel.postMessage({ type: 'ROOM_CLOSE', code: myShortCode });
+        if (dirHubConn && dirHubConn.open) dirHubConn.send({ type: 'CLOSE_ROOM', code: myShortCode });
+    }
+});
+
+// ================= СЕТЕВАЯ СИНХРОНИЗАЦИЯ КОМНАТЫ =================
 function updateLobbyUI() {
     const list = document.getElementById('lobby-players-list');
     const entries = Object.values(lobbyPlayers);
@@ -1108,7 +1222,7 @@ function updateLobbyUI() {
         list.innerHTML = 'Статус: Готов к запуску';
         return;
     }
-    list.innerHTML = '<b>Участники в комнате:</b><br>' + entries.map(p => {
+    list.innerHTML = '<b>Игроки в текущей комнате:</b><br>' + entries.map(p => {
         const rTag = p.role === 'monster'
             ? `<span style="color:#ff4757;">[МОНСТР: ${MONSTER_DEFS[p.monsterType].name}]</span>`
             : `<span style="color:#2ed573;">[ОПЕРАТИВНИК]</span>`;
@@ -1134,6 +1248,7 @@ function syncMyLobbyProfile() {
         connections['host'].send({ type: 'LOBBY_UPDATE', player: lobbyPlayers[myPeerId] });
     } else if (isHost) {
         broadcastPacket({ type: 'LOBBY_SYNC', players: lobbyPlayers, mapIdx: selectedMapIdx, questMode: selectedQuestMode });
+        if (myShortCode) announceMyRoom();
     }
 }
 
@@ -1143,35 +1258,28 @@ function broadcastPacket(data) {
     });
 }
 
-function initPeerNetwork(mode, targetRoomCode = '') {
+function createRoomWithShortCode() {
     if (typeof Peer === 'undefined') {
-        showAlert('PeerJS недоступен, запуск локального режима с ботами.');
+        showAlert('Нет связи с PeerJS, доступен локальный режим.');
         return;
     }
-    const shortId = 'S09-' + Math.floor(1000 + Math.random() * 9000);
-    peer = mode === 'host' ? new Peer(shortId) : new Peer();
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+
+    const code4 = String(Math.floor(1000 + Math.random() * 9000));
+    const fullPeerId = ROOM_PREFIX + code4;
+    peer = new Peer(fullPeerId);
 
     peer.on('open', id => {
+        isHost = true;
+        myShortCode = code4;
+        delete lobbyPlayers[myPeerId];
         myPeerId = id;
         myPlayer.id = id;
-        delete lobbyPlayers['local-host'];
         syncMyLobbyProfile();
 
-        if (mode === 'host') {
-            isHost = true;
-            document.getElementById('room-code-box').style.display = 'block';
-            document.getElementById('my-room-code').textContent = id;
-        } else {
-            isHost = false;
-            const conn = peer.connect(targetRoomCode.trim().toUpperCase());
-            connections['host'] = conn;
-            conn.on('open', () => {
-                document.getElementById('lobby-players-list').innerHTML = `<span style="color:#2ed573;">Подключено к ${targetRoomCode}! Ожидание запуска хостом...</span>`;
-                document.getElementById('launch-match-btn').style.display = 'none';
-                syncMyLobbyProfile();
-            });
-            conn.on('data', handleNetworkPacket);
-        }
+        document.getElementById('room-code-box').style.display = 'flex';
+        document.getElementById('my-room-code').textContent = code4;
+        announceMyRoom();
     });
 
     peer.on('connection', conn => {
@@ -1182,18 +1290,63 @@ function initPeerNetwork(mode, targetRoomCode = '') {
             delete connections[conn.peer];
             delete lobbyPlayers[conn.peer];
             updateLobbyUI();
+            announceMyRoom();
         });
     });
 
     peer.on('error', err => {
-        document.getElementById('lobby-players-list').innerHTML = `<span style="color:#ff6b81;">Сетевое уведомление: ${err.type}. Можно играть с ботами!</span>`;
+        if (err.type === 'unavailable-id') {
+            createRoomWithShortCode(); // Если 4-значный код занят, берём другой
+        } else {
+            document.getElementById('lobby-players-list').innerHTML = `<span style="color:#ff6b81;">Ошибка сети: ${err.type}</span>`;
+        }
     });
 }
 
-function handleNetworkPacket(pkt, senderId) {
+window.joinRoomByShortCode = function(rawInput) {
+    const digits = String(rawInput).replace(/\D/g, '').slice(0, 4);
+    if (digits.length < 4) {
+        showAlert('Введите 4-значный код комнаты!');
+        return;
+    }
+    if (typeof Peer === 'undefined') return;
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+
+    peer = new Peer();
+    peer.on('open', id => {
+        isHost = false;
+        delete lobbyPlayers[myPeerId];
+        myPeerId = id;
+        myPlayer.id = id;
+
+        const targetFullId = ROOM_PREFIX + digits;
+        const conn = peer.connect(targetFullId);
+        connections['host'] = conn;
+
+        document.getElementById('lobby-players-list').innerHTML = `<span style="color:#ffd32a;">Подключение к комнате ${digits}...</span>`;
+
+        conn.on('open', () => {
+            document.getElementById('room-code-box').style.display = 'none';
+            document.getElementById('launch-match-btn').style.display = 'none';
+            syncMyLobbyProfile();
+        });
+        conn.on('data', handleNetworkPacket);
+        conn.on('close', () => {
+            showAlert('Хост закрыл комнату!');
+            setTimeout(() => location.reload(), 1500);
+        });
+    });
+
+    peer.on('error', () => {
+        document.getElementById('lobby-players-list').innerHTML = `<span style="color:#ff6b81;">Комната ${digits} не найдена. Проверьте код.</span>`;
+    });
+};
+
+function handleNetworkPacket(pkt) {
     if (pkt.type === 'LOBBY_UPDATE' && isHost) {
         lobbyPlayers[pkt.player.id] = pkt.player;
         updateLobbyUI();
+        announceMyRoom();
         broadcastPacket({ type: 'LOBBY_SYNC', players: lobbyPlayers, mapIdx: selectedMapIdx, questMode: selectedQuestMode });
     } else if (pkt.type === 'LOBBY_SYNC' && !isHost) {
         lobbyPlayers = pkt.players;
@@ -1205,7 +1358,7 @@ function handleNetworkPacket(pkt, senderId) {
     } else if (pkt.type === 'START_MATCH' && !isHost) {
         selectedMapIdx = pkt.mapIdx;
         selectedQuestMode = pkt.questMode;
-        startMatchClient(pkt.entities, pkt.quests);
+        startMatchClient(pkt.entities);
     } else if (pkt.type === 'CLIENT_INPUT' && isHost) {
         const ent = gameEntities[pkt.id];
         if (ent && ent.alive) {
@@ -1224,22 +1377,24 @@ function handleNetworkPacket(pkt, senderId) {
     }
 }
 
-// ================= ЗАПУСК МАТЧА (ХОСТ И КЛИЕНТ) =================
+// ================= ЗАПУСК МАТЧА =================
 function prepareLobbyAndStartHost() {
     syncMyLobbyProfile();
     selectedMapIdx = Number(document.getElementById('map-select').value);
     selectedQuestMode = document.getElementById('quest-select').value;
     const fillBots = document.getElementById('fill-bots-chk').checked;
 
-    // Убедимся, что в матче ровно 1 Монстр
+    if (myShortCode) {
+        if (localRoomChannel) localRoomChannel.postMessage({ type: 'ROOM_CLOSE', code: myShortCode });
+        if (dirHubConn && dirHubConn.open) dirHubConn.send({ type: 'CLOSE_ROOM', code: myShortCode });
+    }
+
     const participants = Object.values(lobbyPlayers);
     let monsterAssigned = participants.find(p => p.role === 'monster');
 
     if (!monsterAssigned) {
-        // Если никто из людей не выбрал монстра — добавляем AI-Монстра
-        const botMonsterId = 'bot-monster';
         participants.push({
-            id: botMonsterId,
+            id: 'bot-monster',
             name: MONSTER_DEFS[selectedMonster].name + ' (AI)',
             role: 'monster',
             monsterType: selectedMonster,
@@ -1249,7 +1404,6 @@ function prepareLobbyAndStartHost() {
         selectedMonster = monsterAssigned.monsterType;
     }
 
-    // Если включены боты, добиваем оперативников до 4 участников
     if (fillBots) {
         const botNames = ['Альфа-2 (AI)', 'Бета-3 (AI)', 'Гамма-4 (AI)'];
         let bIdx = 0;
@@ -1268,13 +1422,10 @@ function prepareLobbyAndStartHost() {
     initAudio();
     buildArena(selectedMapIdx, selectedQuestMode);
 
-    // Спавним сущности
     let survSpawnIdx = 0;
     participants.forEach(p => {
         const isMon = p.role === 'monster';
-        const sp = isMon
-            ? spawnPointMonster
-            : spawnPointsSurvivors[survSpawnIdx++ % spawnPointsSurvivors.length];
+        const sp = isMon ? spawnPointMonster : spawnPointsSurvivors[survSpawnIdx++ % spawnPointsSurvivors.length];
 
         const ent = {
             id: p.id, name: p.name, role: p.role,
@@ -1297,24 +1448,21 @@ function prepareLobbyAndStartHost() {
         } else {
             Object.assign(myPlayer, ent);
             myPlayer.abilityCDs = [0, 0, 0];
-            myPlayer.battery = 100;
-            myPlayer.stamina = 100;
+            myPlayer.battery = 100; myPlayer.stamina = 100;
         }
         gameEntities[p.id] = ent;
     });
 
-    // Отправляем клиентам старт матча
     const netEntities = {};
     Object.values(gameEntities).forEach(e => {
         netEntities[e.id] = { id: e.id, name: e.name, role: e.role, monsterType: e.monsterType, x: e.x, y: e.y, z: e.z };
     });
-    const netQuests = quests.map(q => ({ id: q.id, mode: q.mode, x: q.x, z: q.z, progress: q.progress, done: q.done }));
-    broadcastPacket({ type: 'START_MATCH', mapIdx: selectedMapIdx, questMode: selectedQuestMode, entities: netEntities, quests: netQuests });
+    broadcastPacket({ type: 'START_MATCH', mapIdx: selectedMapIdx, questMode: selectedQuestMode, entities: netEntities });
 
     setupMatchHUD();
 }
 
-function startMatchClient(netEntities, netQuests) {
+function startMatchClient(netEntities) {
     initAudio();
     buildArena(selectedMapIdx, selectedQuestMode);
 
@@ -1351,19 +1499,14 @@ function setupMatchHUD() {
 
     if (isMonster) {
         const abList = MONSTER_DEFS[myPlayer.monsterType].abilities;
-        abList.forEach((ab, i) => {
-            document.getElementById(`ab-name-${i + 1}`).textContent = ab.name;
-        });
-        // Настраиваем сенсорные кнопки под Монстра
+        abList.forEach((ab, i) => { document.getElementById(`ab-name-${i + 1}`).textContent = ab.name; });
         document.getElementById('t-btn-1').innerHTML = `${abList[0].name}<br>[Q]`;
         document.getElementById('t-btn-2').innerHTML = `${abList[1].name}<br>[E]`;
         document.getElementById('t-btn-3').innerHTML = `${abList[2].name}<br>[R]`;
-        document.getElementById('t-btn-4').innerHTML = `АТАКА<br>[ЛКМ]`;
-        playerGlow.intensity = 1.35; // Ночное зрение монстра
-        playerGlow.distance = 16;
+        document.getElementById('t-btn-4').innerHTML = `АТАКА`;
+        playerGlow.intensity = 1.35; playerGlow.distance = 16;
     } else {
-        playerGlow.intensity = 0.45;
-        playerGlow.distance = 7;
+        playerGlow.intensity = 0.45; playerGlow.distance = 7;
     }
 
     applyTouchModeUI();
@@ -1373,17 +1516,12 @@ function setupMatchHUD() {
 
 // ================= СПОСОБНОСТИ МОНСТРА И ДЕЙСТВИЯ =================
 function triggerAbility(slot) {
-    if (myPlayer.role !== 'monster' || !myPlayer.alive) return;
-    if (myPlayer.abilityCDs[slot] > 0) return;
-
+    if (myPlayer.role !== 'monster' || !myPlayer.alive || myPlayer.abilityCDs[slot] > 0) return;
     const def = MONSTER_DEFS[myPlayer.monsterType];
     myPlayer.abilityCDs[slot] = def.abilities[slot].cd;
 
-    if (isHost) {
-        applyMonsterAbilityServer(gameEntities[myPeerId], slot);
-    } else if (connections['host']) {
-        connections['host'].send({ type: 'CLIENT_INPUT', id: myPeerId, action: 'ABILITY', slot });
-    }
+    if (isHost) applyMonsterAbilityServer(gameEntities[myPeerId], slot);
+    else if (connections['host']) connections['host'].send({ type: 'CLIENT_INPUT', id: myPeerId, action: 'ABILITY', slot });
 }
 
 function applyMonsterAbilityServer(monEnt, slot) {
@@ -1393,25 +1531,18 @@ function applyMonsterAbilityServer(monEnt, slot) {
     if (mType === 'chimera') {
         playSoundFX('growl_chimera', distToMe);
         if (slot === 0) {
-            // Рывок Хищника
             monEnt.lungeTimer = 1.4;
-            if (monEnt.id === myPeerId) showAlert('РЫВОК ХИЩНИКА!');
+            if (monEnt.id === myPeerId) { myPlayer.lungeTimer = 1.4; showAlert('РЫВОК ХИЩНИКА!'); }
         } else if (slot === 1) {
-            // Эхо-крик (подсветка выживших сквозь стены)
             monEnt.echolocTimer = 5.5;
-            if (monEnt.id === myPeerId) {
-                spawnEcholocationBeacons();
-                showAlert('ЭХО-КРИК: ВЫЖИВШИЕ ОБНАРУЖЕНЫ!');
-            }
+            if (monEnt.id === myPeerId) { spawnEcholocationBeacons(); showAlert('ЭХО-КРИК: ВЫЖИВШИЕ ОБНАРУЖЕНЫ!'); }
         } else if (slot === 2) {
-            // Кровавая ярость (иммунитет к УФ + скорость)
             monEnt.rageTimer = 6.5;
-            if (monEnt.id === myPeerId) showAlert('КРОВАВАЯ ЯРОСТЬ: ИММУНИТЕТ К УФ!');
+            if (monEnt.id === myPeerId) { myPlayer.rageTimer = 6.5; showAlert('КРОВАВАЯ ЯРОСТЬ: ИММУНИТЕТ К УФ!'); }
         }
     } else if (mType === 'bacteria') {
         playSoundFX('growl_bacteria', distToMe);
         if (slot === 0) {
-            // Фазовый скачок (телепорт на 6м вперёд)
             const fx = -Math.sin(monEnt.yaw), fz = -Math.cos(monEnt.yaw);
             for (let step = 6; step >= 1; step--) {
                 const tx = monEnt.x + fx * step, tz = monEnt.z + fz * step;
@@ -1422,7 +1553,6 @@ function applyMonsterAbilityServer(monEnt, slot) {
                 }
             }
         } else if (slot === 1) {
-            // Поле радио-помех (глушит фонарики выживших рядом)
             Object.values(gameEntities).forEach(s => {
                 if (s.role === 'survivor' && s.alive && Math.hypot(s.x - monEnt.x, s.z - monEnt.z) < 20) {
                     s.jammedTimer = 6.0;
@@ -1431,7 +1561,6 @@ function applyMonsterAbilityServer(monEnt, slot) {
             });
             broadcastPacket({ type: 'EVENT', ev: 'JAM', x: monEnt.x, z: monEnt.z });
         } else if (slot === 2) {
-            // Ловушка аномалии
             const aMesh = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.9, 16), new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.DoubleSide }));
             aMesh.rotation.x = -Math.PI / 2; aMesh.position.set(monEnt.x, 0.03, monEnt.z);
             levelGroup.add(aMesh);
@@ -1441,11 +1570,9 @@ function applyMonsterAbilityServer(monEnt, slot) {
     } else if (mType === 'wraith') {
         playSoundFX('growl_wraith', distToMe);
         if (slot === 0) {
-            // Ледяная невидимость
             monEnt.invisTimer = 6.5;
-            if (monEnt.id === myPeerId) showAlert('ЛЕДЯНОЙ ПОКРОВ: ВЫ НЕВИДИМЫ!');
+            if (monEnt.id === myPeerId) { myPlayer.invisTimer = 6.5; showAlert('ЛЕДЯНОЙ ПОКРОВ: ВЫ НЕВИДИМЫ!'); }
         } else if (slot === 1) {
-            // Крио-взрыв (AoE замедление)
             Object.values(gameEntities).forEach(s => {
                 if (s.role === 'survivor' && s.alive && Math.hypot(s.x - monEnt.x, s.z - monEnt.z) < 9.5) {
                     s.slowTimer = 4.5;
@@ -1454,7 +1581,6 @@ function applyMonsterAbilityServer(monEnt, slot) {
             });
             broadcastPacket({ type: 'EVENT', ev: 'FROST_NOVA', x: monEnt.x, z: monEnt.z });
         } else if (slot === 2) {
-            // Морозный залп (снаряд)
             const fx = -Math.sin(monEnt.yaw), fz = -Math.cos(monEnt.yaw);
             const pMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), new THREE.MeshBasicMaterial({ color: 0x00e5ff }));
             pMesh.position.set(monEnt.x + fx * 0.8, 1.5, monEnt.z + fz * 0.8);
@@ -1479,13 +1605,9 @@ function spawnEcholocationBeacons() {
             wallhackBeacons.push(pillar);
         }
     });
-    setTimeout(() => {
-        wallhackBeacons.forEach(b => levelGroup.remove(b));
-        wallhackBeacons = [];
-    }, 5000);
+    setTimeout(() => { wallhackBeacons.forEach(b => levelGroup.remove(b)); wallhackBeacons = []; }, 5000);
 }
 
-// УФ-вспышка Оперативника
 function triggerUVFlashLocal() {
     if (myPlayer.role !== 'survivor' || !myPlayer.alive) return;
     if (myPlayer.battery < 30) { showAlert('НУЖНО 30% БАТАРЕИ!'); return; }
@@ -1497,11 +1619,8 @@ function triggerUVFlashLocal() {
     fb.style.opacity = '0.8';
     setTimeout(() => { fb.style.opacity = '0'; }, 150);
 
-    if (isHost) {
-        applyUVFlashServer(gameEntities[myPeerId]);
-    } else if (connections['host']) {
-        connections['host'].send({ type: 'CLIENT_INPUT', id: myPeerId, action: 'UV' });
-    }
+    if (isHost) applyUVFlashServer(gameEntities[myPeerId]);
+    else if (connections['host']) connections['host'].send({ type: 'CLIENT_INPUT', id: myPeerId, action: 'UV' });
 }
 
 function applyUVFlashServer(survEnt) {
@@ -1517,7 +1636,6 @@ function applyUVFlashServer(survEnt) {
     });
 }
 
-// Взаимодействие с квестами (сбор или починка генератора)
 function applyInteractServer(survEnt, dt) {
     for (const q of quests) {
         if (q.done) continue;
@@ -1532,8 +1650,7 @@ function applyInteractServer(survEnt, dt) {
                     playSoundFX('pickup', 0);
                 }
             } else {
-                q.progress = 100;
-                q.done = true;
+                q.progress = 100; q.done = true;
                 levelGroup.remove(q.mesh, q.light);
                 playSoundFX('pickup', 0);
             }
@@ -1577,8 +1694,7 @@ function drawScreamerCanvas(monsterType) {
         ctx.strokeStyle = '#080808';
         for (let i = 0; i < 35; i++) {
             ctx.lineWidth = 4 + Math.random() * 8;
-            ctx.beginPath(); ctx.moveTo(300, 300);
-            ctx.lineTo(Math.random() * 600, Math.random() * 600); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(300, 300); ctx.lineTo(Math.random() * 600, Math.random() * 600); ctx.stroke();
         }
         ctx.fillStyle = '#fff';
         ctx.beginPath(); ctx.arc(245, 210, 9, 0, Math.PI * 2); ctx.fill();
@@ -1620,8 +1736,7 @@ function triggerVictimScreamer(monsterType) {
 
 function finishMatch(winnerRole, reasonText) {
     if (matchEnded) return;
-    matchEnded = true;
-    isPlaying = false;
+    matchEnded = true; isPlaying = false;
     try { document.exitPointerLock(); } catch (e) {}
     document.getElementById('hud').style.display = 'none';
     document.getElementById('touch-controls').style.display = 'none';
@@ -1633,7 +1748,7 @@ function finishMatch(winnerRole, reasonText) {
     document.getElementById('end-screen').style.display = 'flex';
 }
 
-// ================= ОСНОВНОЙ ЦИКЛ ОБНОВЛЕНИЯ (ФИЗИКА, БОТЫ, СЕТЬ) =================
+// ================= ОСНОВНОЙ ЦИКЛ ОБНОВЛЕНИЯ =================
 function showAlert(msg) {
     const el = document.getElementById('alert-msg');
     el.textContent = msg; el.style.opacity = '1';
@@ -1643,7 +1758,6 @@ function showAlert(msg) {
 function updateLocalMovement(dt) {
     if (!myPlayer.alive || myPlayer.escaped) return;
 
-    // Таймеры эффектов
     for (let i = 0; i < 3; i++) myPlayer.abilityCDs[i] = Math.max(0, myPlayer.abilityCDs[i] - dt);
     myPlayer.slowTimer = Math.max(0, myPlayer.slowTimer - dt);
     myPlayer.blindTimer = Math.max(0, myPlayer.blindTimer - dt);
@@ -1705,7 +1819,6 @@ function updateLocalMovement(dt) {
         bobPhase = 0;
     }
 
-    // Фонарик и визуальные эффекты
     if (!isMon) {
         const jammed = myPlayer.jammedTimer > 0;
         if (myPlayer.flashOn && myPlayer.battery > 0 && !jammed) {
@@ -1718,10 +1831,8 @@ function updateLocalMovement(dt) {
         flashlight.intensity = 0;
     }
 
-    // Ослепление монстра (белый экран)
     document.getElementById('flash-bang').style.opacity = myPlayer.blindTimer > 0 ? '0.92' : '0';
 
-    // Удержание [E] для починки генераторов
     isRepairing = !isMon && !!(keys['KeyE'] || touchRepairHeld);
     if (isRepairing) {
         if (isHost) applyInteractServer(gameEntities[myPeerId], dt);
@@ -1743,7 +1854,6 @@ function updateLocalMovement(dt) {
 }
 
 function updateHostSimulation(dt) {
-    // 1. Обновление всех сущностей и AI-ботов
     const ents = Object.values(gameEntities);
     const survivors = ents.filter(e => e.role === 'survivor' && e.alive && !e.escaped);
     const monsters = ents.filter(e => e.role === 'monster');
@@ -1761,7 +1871,6 @@ function updateHostSimulation(dt) {
         e.botTimer -= dt;
         if (e.role === 'monster') {
             if (e.blindTimer > 0) return;
-            // AI-Монстр ищет ближайшего выжившего
             let nearest = null, minD = 999;
             survivors.forEach(s => {
                 const d = Math.hypot(s.x - e.x, s.z - e.z);
@@ -1772,10 +1881,7 @@ function updateHostSimulation(dt) {
                 const target = nearest || patrolPoints[Math.floor(Math.random() * patrolPoints.length)];
                 if (target) e.botPath = findPathBFS(new THREE.Vector3(e.x, 0, e.z), new THREE.Vector3(target.x, 0, target.z));
                 e.botTimer = 0.45;
-                // Боты-монстры периодически применяют способности
-                if (nearest && minD < 14 && Math.random() < 0.25) {
-                    applyMonsterAbilityServer(e, Math.floor(Math.random() * 3));
-                }
+                if (nearest && minD < 14 && Math.random() < 0.25) applyMonsterAbilityServer(e, Math.floor(Math.random() * 3));
             }
 
             if (e.botPath && e.botPath.length > 0) {
@@ -1785,17 +1891,14 @@ function updateHostSimulation(dt) {
                 if (d < 0.5) e.botPath.shift();
                 else {
                     let spd = MONSTER_DEFS[e.monsterType].speed * (e.lungeTimer > 0 ? 1.7 : 0.9);
-                    e.x += (dx / d) * spd * dt;
-                    e.z += (dz / d) * spd * dt;
+                    e.x += (dx / d) * spd * dt; e.z += (dz / d) * spd * dt;
                     e.yaw = Math.atan2(-dx, -dz);
                 }
             }
         } else {
-            // AI-Оперативник идёт к незавершённому квесту или к выходу
             let goal = null;
-            if (exitUnlocked && exitDoor) {
-                goal = exitDoor.pos;
-            } else {
+            if (exitUnlocked && exitDoor) goal = exitDoor.pos;
+            else {
                 const openQ = quests.find(q => !q.done);
                 if (openQ) goal = openQ.pos;
             }
@@ -1816,8 +1919,7 @@ function updateHostSimulation(dt) {
                         if (d < 0.5) e.botPath.shift();
                         else {
                             const spd = e.slowTimer > 0 ? 1.8 : 3.6;
-                            e.x += (dx / d) * spd * dt;
-                            e.z += (dz / d) * spd * dt;
+                            e.x += (dx / d) * spd * dt; e.z += (dz / d) * spd * dt;
                             e.yaw = Math.atan2(-dx, -dz);
                         }
                     }
@@ -1826,12 +1928,10 @@ function updateHostSimulation(dt) {
         }
     });
 
-    // 2. Снаряды Крио-Жнеца и ловушки Бактерии
     for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.x += p.vx * dt; p.z += p.vz * dt;
-        p.mesh.position.set(p.x, 1.5, p.z);
-        p.mesh.rotation.y += dt * 8;
+        p.mesh.position.set(p.x, 1.5, p.z); p.mesh.rotation.y += dt * 8;
         let hit = isWallAt(p.x, p.z, 0.2);
         survivors.forEach(s => {
             if (Math.hypot(s.x - p.x, s.z - p.z) < 1.1) {
@@ -1856,19 +1956,13 @@ function updateHostSimulation(dt) {
         if (triggered) { levelGroup.remove(a.mesh); anomalies.splice(i, 1); }
     }
 
-    // 3. Проверка поимки выживших монстром и побега через выход
     monsters.forEach(m => {
         if (m.blindTimer > 0) return;
         survivors.forEach(s => {
-            const dist = Math.hypot(m.x - s.x, m.z - s.z);
-            if (dist < 1.65) {
+            if (Math.hypot(m.x - s.x, m.z - s.z) < 1.65) {
                 s.alive = false;
-                if (s.id === myPeerId) {
-                    myPlayer.alive = false;
-                    triggerVictimScreamer(m.monsterType);
-                } else {
-                    broadcastPacket({ type: 'EVENT', ev: 'ELIMINATED', victimId: s.id, monsterType: m.monsterType });
-                }
+                if (s.id === myPeerId) { myPlayer.alive = false; triggerVictimScreamer(m.monsterType); }
+                else broadcastPacket({ type: 'EVENT', ev: 'ELIMINATED', victimId: s.id, monsterType: m.monsterType });
                 if (s.mesh) s.mesh.visible = false;
                 showAlert(`${s.name} УСТРАНЁН!`);
             }
@@ -1886,7 +1980,6 @@ function updateHostSimulation(dt) {
         });
     }
 
-    // 4. Проверка условий победы в матче
     const activeSurvivors = ents.filter(e => e.role === 'survivor' && e.alive && !e.escaped);
     const escapedCount = ents.filter(e => e.role === 'survivor' && e.escaped).length;
 
@@ -1907,20 +2000,13 @@ function applyWorldStateFromHost(pkt) {
     Object.values(pkt.entities).forEach(se => {
         let ent = gameEntities[se.id];
         if (!ent) return;
-        ent.alive = se.alive;
-        ent.escaped = se.escaped;
-        ent.invisTimer = se.invisTimer;
+        ent.alive = se.alive; ent.escaped = se.escaped; ent.invisTimer = se.invisTimer;
         if (se.id === myPeerId) {
-            if (!se.alive && myPlayer.alive) {
-                myPlayer.alive = false;
-                triggerVictimScreamer(se.monsterType);
-            }
+            if (!se.alive && myPlayer.alive) { myPlayer.alive = false; triggerVictimScreamer(se.monsterType); }
             myPlayer.escaped = se.escaped;
         } else {
             ent.x = se.x; ent.y = se.y; ent.z = se.z; ent.yaw = se.yaw;
-            if (ent.mesh) {
-                ent.mesh.visible = se.alive && !se.escaped && !(se.invisTimer > 0);
-            }
+            if (ent.mesh) ent.mesh.visible = se.alive && !se.escaped && !(se.invisTimer > 0);
         }
     });
 
@@ -1928,47 +2014,26 @@ function applyWorldStateFromHost(pkt) {
         const q = quests.find(item => item.id === sq.id);
         if (q && !q.done && sq.done) {
             q.done = true; q.progress = 100;
-            if (q.mode === 'generators') {
-                q.mesh.material.emissive.setHex(0x2ed573);
-                q.light.color.setHex(0x2ed573);
-            } else {
-                levelGroup.remove(q.mesh, q.light);
-            }
-        } else if (q) {
-            q.progress = sq.progress;
-        }
+            if (q.mode === 'generators') { q.mesh.material.emissive.setHex(0x2ed573); q.light.color.setHex(0x2ed573); }
+            else levelGroup.remove(q.mesh, q.light);
+        } else if (q) q.progress = sq.progress;
     });
 }
 
 function handleGameEvent(pkt) {
     if (pkt.ev === 'EXIT_OPEN') {
         exitUnlocked = true;
-        if (exitDoor) {
-            exitDoor.mesh.material.emissive.setHex(0x00ff66);
-            exitDoor.light.color.setHex(0x00ff66);
-        }
+        if (exitDoor) { exitDoor.mesh.material.emissive.setHex(0x00ff66); exitDoor.light.color.setHex(0x00ff66); }
         showAlert('ВСЕ ЗАДАЧИ ВЫПОЛНЕНЫ! ВЫХОД ОТКРЫТ!');
-    } else if (pkt.ev === 'ELIMINATED') {
-        if (pkt.victimId === myPeerId && myPlayer.alive) {
-            myPlayer.alive = false;
-            triggerVictimScreamer(pkt.monsterType);
-        }
+    } else if (pkt.ev === 'ELIMINATED' && pkt.victimId === myPeerId && myPlayer.alive) {
+        myPlayer.alive = false; triggerVictimScreamer(pkt.monsterType);
     } else if (pkt.ev === 'BLIND_MONSTER' && pkt.targetId === myPeerId) {
-        myPlayer.blindTimer = 2.6;
-        showAlert('ВЫ ОСЛЕПЛЕНЫ УФ-ВСПЫШКОЙ!');
+        myPlayer.blindTimer = 2.6; showAlert('ВЫ ОСЛЕПЛЕНЫ УФ-ВСПЫШКОЙ!');
     } else if (pkt.ev === 'JAM' && myPlayer.role === 'survivor') {
-        if (Math.hypot(myPlayer.x - pkt.x, myPlayer.z - pkt.z) < 20) {
-            myPlayer.jammedTimer = 6.0;
-            showAlert('ПОМЕХИ ЗАКУЛИСЬЯ: ФОНАРИК ОТКЛЮЧЁН!');
-        }
+        if (Math.hypot(myPlayer.x - pkt.x, myPlayer.z - pkt.z) < 20) { myPlayer.jammedTimer = 6.0; showAlert('ПОМЕХИ ЗАКУЛИСЬЯ: ФОНАРИК ОТКЛЮЧЁН!'); }
     } else if (pkt.ev === 'FROST_NOVA' && myPlayer.role === 'survivor') {
-        if (Math.hypot(myPlayer.x - pkt.x, myPlayer.z - pkt.z) < 9.5) {
-            myPlayer.slowTimer = 4.5;
-            showAlert('КРИО-ВЗРЫВ: ВЫ ЗАМОРОЖЕНЫ!');
-        }
-    } else if (pkt.ev === 'MATCH_END') {
-        finishMatch(pkt.winner, pkt.msg);
-    }
+        if (Math.hypot(myPlayer.x - pkt.x, myPlayer.z - pkt.z) < 9.5) { myPlayer.slowTimer = 4.5; showAlert('КРИО-ВЗРЫВ: ВЫ ЗАМОРОЖЕНЫ!'); }
+    } else if (pkt.ev === 'MATCH_END') finishMatch(pkt.winner, pkt.msg);
 }
 
 function updateVisualsAndHUD(dt) {
@@ -1977,7 +2042,6 @@ function updateVisualsAndHUD(dt) {
     const secs = String(Math.floor(elapsedTime % 60)).padStart(2, '0');
     document.getElementById('timer-text').textContent = `${mins}:${secs}`;
 
-    // Интерполяция моделей других игроков
     Object.values(gameEntities).forEach(e => {
         if (e.id === myPeerId || !e.mesh) return;
         e.mesh.position.x += (e.x - e.mesh.position.x) * Math.min(1, dt * 14);
@@ -1990,7 +2054,6 @@ function updateVisualsAndHUD(dt) {
         }
     });
 
-    // Обновление HUD квестов и состава игроков
     const doneQ = quests.filter(q => q.done).length;
     const qLabels = { boxes: 'Чёрные ящики', generators: 'Генераторы', terminals: 'Ключ-карты', vhs: 'VHS-кассеты' };
     document.getElementById('level-title-hud').textContent = `${MAPS[selectedMapIdx].name} // ${qLabels[selectedQuestMode]}`;
@@ -2005,7 +2068,6 @@ function updateVisualsAndHUD(dt) {
     });
     document.getElementById('roster-hud').innerHTML = rosterLines.join(' &nbsp; ');
 
-    // Проверка близости квестов и полоска починки генератора
     let nearQ = null;
     quests.forEach(q => {
         if (q.done) return;
@@ -2047,7 +2109,6 @@ function updateVisualsAndHUD(dt) {
         document.getElementById('noise-fill').style.width = myPlayer.isCrouching ? '0%' : '45%';
         document.getElementById('noise-pct').textContent = myPlayer.isCrouching ? 'СТЕЛС' : 'ШАГИ';
 
-        // Красная виньетка при приближении монстра
         let minMonDist = 99;
         Object.values(gameEntities).forEach(m => {
             if (m.role === 'monster' && !(m.invisTimer > 0)) {
@@ -2057,18 +2118,12 @@ function updateVisualsAndHUD(dt) {
         const danger = Math.max(0, Math.min(1, 1 - (minMonDist - 2) / 13));
         document.getElementById('danger-overlay').style.opacity = (danger * 0.78).toFixed(2);
     } else {
-        // Обновление слотов способностей Монстра
         for (let i = 0; i < 3; i++) {
             const cd = myPlayer.abilityCDs[i];
             const slotEl = document.getElementById(`ab-slot-${i + 1}`);
             const cdEl = document.getElementById(`ab-cd-${i + 1}`);
-            if (cd <= 0) {
-                slotEl.classList.add('ready');
-                cdEl.textContent = 'ГОТОВО';
-            } else {
-                slotEl.classList.remove('ready');
-                cdEl.textContent = cd.toFixed(1) + 'с';
-            }
+            if (cd <= 0) { slotEl.classList.add('ready'); cdEl.textContent = 'ГОТОВО'; }
+            else { slotEl.classList.remove('ready'); cdEl.textContent = cd.toFixed(1) + 'с'; }
         }
     }
 }
@@ -2108,8 +2163,6 @@ function animate() {
 }
 
 // ================= ТАЧСКРИН И ОБРАБОТЧИКИ ВВОДА =================
-let touchRepairHeld = false;
-
 function applyTouchModeUI() {
     const tc = document.getElementById('touch-controls');
     const btn = document.getElementById('toggle-touch-btn');
@@ -2184,7 +2237,6 @@ function initTouchControls() {
     lookZone.addEventListener('touchend', endLook);
     lookZone.addEventListener('touchcancel', endLook);
 
-    // Адаптивные сенсорные кнопки
     document.getElementById('t-btn-1').addEventListener('touchstart', e => {
         e.preventDefault();
         if (myPlayer.role === 'monster') triggerAbility(0);
@@ -2248,10 +2300,13 @@ document.getElementById('map-select').addEventListener('change', e => {
 });
 document.getElementById('quest-select').addEventListener('change', e => { selectedQuestMode = e.target.value; syncMyLobbyProfile(); });
 
-document.getElementById('create-room-btn').addEventListener('click', () => initPeerNetwork('host'));
+document.getElementById('create-room-btn').addEventListener('click', createRoomWithShortCode);
 document.getElementById('join-room-btn').addEventListener('click', () => {
-    const code = document.getElementById('join-code-input').value;
-    if (code) initPeerNetwork('client', code);
+    joinRoomByShortCode(document.getElementById('join-code-input').value);
+});
+document.getElementById('refresh-rooms-btn').addEventListener('click', () => {
+    if (dirHubConn && dirHubConn.open) dirHubConn.send({ type: 'GET_ROOMS' });
+    renderPublicRoomsList();
 });
 document.getElementById('copy-code-btn').addEventListener('click', () => {
     navigator.clipboard.writeText(document.getElementById('my-room-code').textContent);
@@ -2317,6 +2372,7 @@ function requestLockSafe() {
 
 initScene();
 syncMyLobbyProfile();
+initRoomDirectory();
 initTouchControls();
 animate();
 </script>

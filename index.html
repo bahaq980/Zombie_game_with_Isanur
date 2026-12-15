@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>СЕКТОР-09 // ЭВОЛЮЦИЯ</title>
+    <title>СЕКТОР-09 // ПОЛНОЕ ИЗДАНИЕ</title>
     <style>
         * {
             margin: 0; padding: 0; box-sizing: border-box;
@@ -42,6 +42,10 @@
             background: radial-gradient(circle, rgba(180,0,20,0.45), rgba(60,0,0,0.85));
             opacity: 0; transition: opacity 0.4s;
         }
+        #noclip-flash {
+            position: fixed; inset: 0; pointer-events: none; z-index: 55;
+            background: #d8c84a; opacity: 0; transition: opacity 0.5s;
+        }
 
         #screamer-flash {
             position: fixed; inset: 0; pointer-events: none; z-index: 48;
@@ -68,11 +72,14 @@
         }
         .hud-box {
             position: absolute; padding: 10px 14px;
-            background: rgba(6, 9, 13, 0.8);
+            background: rgba(6, 9, 13, 0.82);
             border: 1px solid rgba(255,255,255,0.16);
             backdrop-filter: blur(4px);
         }
-        #obj-box { top: 16px; left: 16px; border-left: 3px solid #2ed573; }
+        #obj-box { top: 16px; left: 16px; border-left: 3px solid #2ed573; max-width: 340px; }
+        #level-title-hud { font-size: 10px; color: #9ab; letter-spacing: 1.5px; text-transform: uppercase; }
+        #obj-text { font-size: 14px; color: #2ed573; margin-top: 3px; font-weight: bold; }
+
         #cam-rec { top: 16px; right: 16px; border-right: 3px solid #ff4757; text-align: right; font-size: 13px; }
         .rec-dot {
             display: inline-block; width: 9px; height: 9px; border-radius: 50%;
@@ -112,7 +119,7 @@
         }
 
         #prompt-msg {
-            position: absolute; bottom: 24%; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 25%; left: 50%; transform: translateX(-50%);
             padding: 9px 20px; background: rgba(0,0,0,0.88);
             border: 1px solid #2ed573; color: #2ed573; font-size: 14px;
             letter-spacing: 1px; display: none;
@@ -122,6 +129,13 @@
             color: #ff6b81; font-size: 15px; font-weight: bold; letter-spacing: 2px;
             text-shadow: 0 0 12px #000, 0 0 10px #ff0000; opacity: 0; transition: opacity 0.3s;
             text-align: center; width: 90%;
+        }
+        #story-log-toast {
+            position: absolute; bottom: 15%; left: 50%; transform: translateX(-50%);
+            background: rgba(5, 8, 12, 0.9); border-left: 3px solid #ffd32a;
+            padding: 8px 16px; font-size: 12px; color: #e8e2c8;
+            max-width: 560px; width: 88%; text-align: left;
+            opacity: 0; transition: opacity 0.4s; pointer-events: none;
         }
 
         /* СЕНСОРНОЕ УПРАВЛЕНИЕ (ТАЧСКРИН) */
@@ -186,7 +200,7 @@
         body.touch-mode #bars-box { bottom: 180px; width: 220px; padding: 8px 10px; }
         body.touch-mode #controls-hint { display: none; }
 
-        /* Экраны меню / паузы / финала */
+        /* Экраны меню / брифинга / паузы / финала */
         .screen {
             position: fixed; inset: 0; z-index: 60;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -194,11 +208,31 @@
             text-align: center; padding: 16px; overflow-y: auto;
         }
         .screen h1 {
-            font-size: clamp(28px, 5vw, 52px); letter-spacing: 6px;
+            font-size: clamp(26px, 4.8vw, 50px); letter-spacing: 5px;
             color: #fff; text-shadow: 0 0 22px rgba(255, 50, 50, 0.75);
             margin-bottom: 10px;
         }
-        .screen p { max-width: 640px; line-height: 1.5; color: #b8c2cc; margin-bottom: 14px; font-size: 13px; }
+        .screen p { max-width: 650px; line-height: 1.55; color: #b8c2cc; margin-bottom: 14px; font-size: 13px; }
+
+        /* Секретная кнопка пасхалки на стартовом экране */
+        #secret-backrooms-btn {
+            position: absolute; top: 16px; right: 16px;
+            background: rgba(212, 195, 70, 0.08);
+            border: 1px dashed rgba(212, 195, 70, 0.45);
+            color: #d4c346; font-family: inherit; font-size: 11px;
+            padding: 6px 12px; cursor: pointer; letter-spacing: 1px;
+            animation: glitchFlicker 3.5s infinite;
+        }
+        #secret-backrooms-btn:hover {
+            background: rgba(212, 195, 70, 0.25);
+            box-shadow: 0 0 15px rgba(212, 195, 70, 0.5);
+        }
+        @keyframes glitchFlicker {
+            0%, 92%, 100% { opacity: 0.75; transform: translate(0, 0); }
+            94% { opacity: 0.2; transform: translate(-2px, 1px); }
+            96% { opacity: 1; transform: translate(2px, -1px); }
+            98% { opacity: 0.4; transform: translate(0, 0); }
+        }
 
         .diff-selector {
             display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center;
@@ -224,6 +258,13 @@
         .diff-title { font-weight: bold; font-size: 13px; letter-spacing: 1px; margin-bottom: 4px; color: #fff; }
         .diff-desc { font-size: 11px; color: #9aa6b2; line-height: 1.35; }
 
+        .story-box {
+            max-width: 640px; text-align: left;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.18);
+            border-left: 4px solid #ffd32a; padding: 16px 20px; margin-bottom: 20px;
+            font-size: 13px; line-height: 1.6; color: #d6dde6;
+        }
+
         .controls-grid {
             display: grid; grid-template-columns: repeat(2, auto); gap: 6px 22px;
             text-align: left; background: rgba(255,255,255,0.04);
@@ -232,12 +273,12 @@
         }
         .key { color: #ff6b81; font-weight: bold; }
         .btn {
-            padding: 13px 36px; font-size: 15px; font-family: inherit; letter-spacing: 3px;
+            padding: 13px 34px; font-size: 14px; font-family: inherit; letter-spacing: 2.5px;
             background: rgba(255, 71, 87, 0.14); color: #fff; border: 1px solid #ff4757;
             cursor: pointer; transition: 0.25s; text-transform: uppercase; margin: 5px;
         }
         .btn:hover, .btn:active { background: #ff4757; color: #000; box-shadow: 0 0 25px rgba(255,71,87,0.7); }
-        #death-screen, #win-screen, #pause-screen { display: none; }
+        #death-screen, #win-screen, #pause-screen, #story-screen { display: none; }
     </style>
 </head>
 <body>
@@ -247,6 +288,7 @@
 <div id="danger-overlay"></div>
 <div id="flash-bang"></div>
 <div id="mutation-flash"></div>
+<div id="noclip-flash"></div>
 <div id="screamer-flash"></div>
 <div id="screamer-overlay">
     <canvas id="screamer-face" width="600" height="600"></canvas>
@@ -254,8 +296,9 @@
 
 <!-- Меню старта -->
 <div id="start-screen" class="screen">
+    <button id="secret-backrooms-btn" title="Нарушить целостность реальности">[ERR_00 // NO-CLIP]</button>
     <h1>СЕКТОР-09</h1>
-    <p>Играйте со <b>звуком</b>: Существо рычит при охоте и щёлкает челюстями при поиске следа. Поддерживается <b>клавиатура + мышь</b> и <b>тачскрин</b>.</p>
+    <p><b>3 сюжетных уровня</b>, эволюционирующий хищник и секретная аномалия <b>«Закулисье»</b> (ищите глючащую стену в 1-й главе или нажмите кнопку сбоя вверху).</p>
 
     <div class="diff-selector" id="diff-selector">
         <div class="diff-card" data-diff="easy">
@@ -280,7 +323,15 @@
         <div><span class="key">F / СВЕТ</span> — Фонарик</div>
         <div><span class="key">E / ВЗЯТЬ</span> — Подобрать предмет</div>
     </div>
-    <button class="btn" id="start-btn">ВОЙТИ В СЕКТОР</button>
+    <button class="btn" id="start-btn">НАЧАТЬ СЮЖЕТ (ГЛАВА I)</button>
+</div>
+
+<!-- Межуровневый сюжетный экран -->
+<div id="story-screen" class="screen">
+    <div id="story-chapter-tag" style="color:#ffd32a; font-size:12px; letter-spacing:3px; margin-bottom:8px;">ПЕРЕХВАТ ДАННЫХ</div>
+    <h1 id="story-title" style="font-size: clamp(24px, 4vw, 40px);">ГЛАВА II</h1>
+    <div class="story-box" id="story-body">Загрузка расшифровки...</div>
+    <button class="btn" id="next-level-btn" style="border-color:#2ed573; background:rgba(46,213,115,0.16);">ПРОДОЛЖИТЬ</button>
 </div>
 
 <!-- Пауза -->
@@ -288,32 +339,34 @@
     <h1 style="font-size: 38px;">ПАУЗА</h1>
     <p>Нажмите кнопку ниже, чтобы продолжить выживание.</p>
     <button class="btn" id="resume-btn" style="border-color:#2ed573; background:rgba(46,213,115,0.15);">ПРОДОЛЖИТЬ</button>
-    <button class="btn" onclick="location.reload()">ЗАНОВО</button>
+    <button class="btn" id="restart-level-btn">ПЕРЕЗАПУСТИТЬ УРОВЕНЬ</button>
+    <button class="btn" onclick="location.reload()">В ГЛАВНОЕ МЕНЮ</button>
 </div>
 
 <!-- Экран смерти -->
 <div id="death-screen" class="screen">
-    <h1 style="color:#ff3838;">СИГНАЛ ПОТЕРЯН</h1>
+    <h1 style="color:#ff3838;" id="death-title">СИГНАЛ ПОТЕРЯН</h1>
     <p id="death-stats">Оно настигло вас в коридорах Сектора-09...</p>
-    <button class="btn" onclick="location.reload()">ПОПРОБОВАТЬ СНОВА</button>
+    <button class="btn" id="retry-level-btn">ПОПРОБОВАТЬ УРОВЕНЬ СНОВА</button>
+    <button class="btn" onclick="location.reload()">В ГЛАВНОЕ МЕНЮ</button>
 </div>
 
 <!-- Экран победы -->
 <div id="win-screen" class="screen">
-    <h1 style="color:#2ed573; text-shadow:0 0 22px rgba(46,213,115,0.6);">ЭВАКУАЦИЯ УСПЕШНА</h1>
+    <h1 style="color:#2ed573; text-shadow:0 0 22px rgba(46,213,115,0.6);" id="win-title">ЭВАКУАЦИЯ УСПЕШНА</h1>
     <p id="win-stats">Вы собрали все данные и выбрались из Сектора-09 живым!</p>
-    <button class="btn" style="border-color:#2ed573; background:rgba(46,213,115,0.12);" onclick="location.reload()">ИГРАТЬ ЕЩЁ РАЗ</button>
+    <button class="btn" style="border-color:#2ed573; background:rgba(46,213,115,0.12);" onclick="location.reload()">В ГЛАВНОЕ МЕНЮ</button>
 </div>
 
 <!-- HUD -->
 <div id="hud">
     <div id="crosshair"></div>
     <div id="obj-box" class="hud-box">
-        <div style="font-size:10px; color:#9ab; letter-spacing:2px;">ЗАДАЧА</div>
-        <div id="obj-text" style="font-size:15px; color:#2ed573; margin-top:3px;">Собрать ящики: 0 / 4</div>
+        <div id="level-title-hud">ГЛАВА I // КАРАНТИННЫЙ БЛОК</div>
+        <div id="obj-text">Собрать ящики: 0 / 4</div>
     </div>
     <div id="cam-rec" class="hud-box">
-        <div><span class="rec-dot"></span>CAM-09 // <span id="diff-hud-label">ОПЕРАТИВНИК</span></div>
+        <div><span class="rec-dot"></span><span id="cam-code">CAM-09</span> // <span id="diff-hud-label">ОПЕРАТИВНИК</span></div>
         <div id="timer-text" style="color:#9ab; margin-top:3px;">00:00</div>
         <div>
             <span id="ai-state-badge">ПАТРУЛЬ</span>
@@ -337,6 +390,7 @@
     </div>
     <div id="prompt-msg">[E] ПОДОБРАТЬ</div>
     <div id="alert-msg"></div>
+    <div id="story-log-toast"></div>
 </div>
 
 <!-- СЕНСОРНОЕ УПРАВЛЕНИЕ -->
@@ -399,33 +453,196 @@ const DIFFICULTIES = {
 let selectedDiffKey = 'normal';
 let diffCfg = DIFFICULTIES.normal;
 
-// ================= КАРТА КОМПЛЕКСА =================
+// ================= ДАННЫЕ УРОВНЕЙ И СЮЖЕТА =================
 const CELL = 4.5;
 const WALL_H = 4.2;
-const MAP = [
-    "#################",
-    "#P....L...#..I..#",
-    "#.###.###.#.###.#",
-    "#...#..B..L.....#",
-    "#.#.#####.###.#.#",
-    "#I..L.....#...#.#",
-    "#.###.###.#.###.#",
-    "#.....#M..L..B..#",
-    "#.###.#.###.###.#",
-    "#...#...#...#...#",
-    "#.#.###.B.###.#.#",
-    "#L..#...L.....I.#",
-    "#.#.###.#.###.#.#",
-    "#I......#......E#",
-    "#################"
+
+const LEVELS = [
+    {
+        id: 0,
+        code: 'CAM-09A',
+        hudTitle: 'ГЛАВА I // КАРАНТИННЫЙ БЛОК',
+        itemName: 'чёрных ящика',
+        itemShort: 'ящики',
+        exitAlert: 'ЛИФТ ЭВАКУАЦИИ ОТКРЫТ! СПУСКАЙТЕСЬ!',
+        exitPrompt: 'БЕГИТЕ К ЗЕЛЁНОЙ ДВЕРИ ЛИФТА!',
+        theme: 'quarantine',
+        fogColor: 0x040609,
+        fogDensity: 0.055,
+        ambientColor: 0x1b222c,
+        lightColors: [0xff4422, 0x55bbff],
+        itemColor: 0x00ff66,
+        evoOffset: 0,
+        isBackrooms: false,
+        storyLogs: [
+            'ЛОГ #01: «Образец П-09 разорвал титановые фиксаторы в 03:14. Охрана не выходит на связь.»',
+            'ЛОГ #02: «Оно реагирует на ультрафиолет, но с каждым выбросом адреналина его хитин уплотняется.»',
+            'ЛОГ #03: «Главный выход на поверхность заблокирован протоколом "Омега". Путь только вниз — через реактор.»',
+            'ЛОГ #04: «Код лифта подтверждён. Осторожно: в западном коридоре зафиксирована пространственная аномалия...»'
+        ],
+        nextBriefing: {
+            tag: 'ГЛАВА I ЗАВЕРШЕНА // СПУСК НА УРОВЕНЬ -2',
+            title: 'ГЛАВА II: ЗАТОПЛЕННЫЙ РЕАКТОР',
+            text: 'Грузовой лифт сорвался и застрял на уровне системы охлаждения. Резервные генераторы обесточены, коридоры затянуты токсичным испарением, а Существо спустилось по вентиляционной шахте вслед за вами.<br><br><b>Новая задача:</b> найдите <b>5 топливных стержней</b>, чтобы запустить аварийный подъёмник к командному центру.'
+        },
+        map: [
+            "#################",
+            "#P....L...#..I..#",
+            "#.###.###.#.###.#",
+            "#...#..B..L.....#",
+            "#.#.#####.###.#.#",
+            "#I..L.....#...#.#",
+            "#.###.###.#.###.#",
+            "#.....#M..L..B..#",
+            "#.###.#.###.###.#",
+            "#...#...#...#...#",
+            "#.#.###.B.###.#.#",
+            "#L..#...L.....I.#",
+            "#N###.#.#.###.#.#", // 'N' — секретная стена No-Clip в Закулисье!
+            "#I......#......E#",
+            "#################"
+        ]
+    },
+    {
+        id: 1,
+        code: 'CAM-09B',
+        hudTitle: 'ГЛАВА II // ЗАТОПЛЕННЫЙ РЕАКТОР',
+        itemName: 'топливных стержня',
+        itemShort: 'стержни',
+        exitAlert: 'ПОДЪЁМНИК ЗАПИТАН! К ШЛЮЗУ!',
+        exitPrompt: 'БЕГИТЕ К ШЛЮЗУ ПОДЪЁМНИКА!',
+        theme: 'reactor',
+        fogColor: 0x030b08,
+        fogDensity: 0.052,
+        ambientColor: 0x132b22,
+        lightColors: [0x22ff99, 0x00ccaa],
+        itemColor: 0x00e5ff,
+        evoOffset: 1,
+        isBackrooms: false,
+        storyLogs: [
+            'ЖУРНАЛ ИНЖЕНЕРА: «Охлаждающий контур пробит. Существо поглощает радиацию и мутирует быстрее.»',
+            'ЖУРНАЛ ИНЖЕНЕРА: «Оно научилось запоминать маршруты. Не бегайте в открытых залах реактора!»',
+            'ЖУРНАЛ ИНЖЕНЕРА: «Осталось три стержня. Я слышу, как оно щёлкает челюстями прямо над головой.»',
+            'ЖУРНАЛ ИНЖЕНЕРА: «Стержни в сборе! Оно уже не просто зверь — у него прорезались плечевые отростки.»',
+            'СИСТЕМА: «Напряжение в сети восстановлено. Шлюз в Ядро Проекта "Химера" разблокирован.»'
+        ],
+        nextBriefing: {
+            tag: 'ГЛАВА II ЗАВЕРШЕНА // ДОСТУП В СЕКРЕТНЫЙ БЛОК',
+            title: 'ГЛАВА III: ЯДРО ПРОЕКТА «ХИМЕРА»',
+            text: 'Вы добрались до верхнего бункера управления. Расшифрованные файлы подтвердили худшее: «Сектор-09» не исследовал пришельца — учёные скрестили древний споровый организм с человеческой ДНК.<br><br><b>Финальная задача:</b> соберите <b>6 ключ-карт доступа</b> в лабиринте лаборатории и откройте гермозатвор на поверхность.'
+        },
+        map: [
+            "###################",
+            "#P..L....#....L..I#",
+            "#.##.##..#..##.##.#",
+            "#..I.....B.....#..#",
+            "#.##.###.L.###.##.#",
+            "#....#...#...#....#",
+            "#.L..#..#M#..#..L.#",
+            "#....#...#...#....#",
+            "#.##.###.B.###.##.#",
+            "#..B.....L.....I..#",
+            "#.##.##..#..##.##.#",
+            "#I..L....#....L...#",
+            "#.####.#####.####.#",
+            "#........I.......E#",
+            "###################"
+        ]
+    },
+    {
+        id: 2,
+        code: 'CAM-09C',
+        hudTitle: 'ГЛАВА III // ЯДРО «ХИМЕРА»',
+        itemName: 'ключ-карт',
+        itemShort: 'ключи',
+        exitAlert: 'ГЕРМОЗАТВОР НА ПОВЕРХНОСТЬ ОТКРЫТ!',
+        exitPrompt: 'К ВЫХОДУ НА ПОВЕРХНОСТЬ!',
+        theme: 'core',
+        fogColor: 0x0c0305,
+        fogDensity: 0.056,
+        ambientColor: 0x291116,
+        lightColors: [0xff2a2a, 0xff8800],
+        itemColor: 0xffd32a,
+        evoOffset: 2,
+        isBackrooms: false,
+        storyLogs: [
+            'АРХИВ «ХИМЕРА»: «Субъект 09 обладает коллективной памятью. Он знает, что вы хотите запечатать комплекс.»',
+            'АРХИВ «ХИМЕРА»: «Стадия IV достигнута. Обычные патроны бесполезны, только УФ-разряд временно сжигает сетчатку.»',
+            'АРХИВ «ХИМЕРА»: «Половина ключей найдена. Его шаги теперь сотрясают переборки.»',
+            'АРХИВ «ХИМЕРА»: «Осталось два терминала! Оно перешло в режим непрерывного поиска.»',
+            'АРХИВ «ХИМЕРА»: «Последний ключ! Все защитные периметры отключены.»',
+            'СИСТЕМА: «ГЕРМОЗАТВОР ПОВЕРХНОСТИ РАЗБЛОКИРОВАН. БЕГИТЕ ИЗ СЕКТОРА-09!»'
+        ],
+        nextBriefing: null, // Финал кампании!
+        map: [
+            "###################",
+            "#P...#..I..L..B..I#",
+            "#.#.##.###.###.##.#",
+            "#.#....#...#......#",
+            "#.####.#.L.#.####.#",
+            "#..B...#...#...I..#",
+            "#.##.###.M.###.##.#",
+            "#..L.....#.....L..#",
+            "#.##.###.#.###.##.#",
+            "#..I...#...#...B..#",
+            "#.####.#.L.#.####.#",
+            "#......#...#....I.#",
+            "#.#.##.###.###.##.#",
+            "#I..L....B.......E#",
+            "###################"
+        ]
+    },
+    {
+        id: 3,
+        code: 'VHS-00 // ERR',
+        hudTitle: 'УРОВЕНЬ 0 // ЗАКУЛИСЬЕ (BACKROOMS)',
+        itemName: 'VHS-кассет',
+        itemShort: 'кассеты',
+        exitAlert: 'ОБНАРУЖЕНА ДВЕРЬ ВЫХОДА ИЗ УРОВНЯ 0!',
+        exitPrompt: 'НАЙДИТЕ СВЕТЯЩУЮСЯ ДВЕРЬ ВЫХОДА!',
+        theme: 'backrooms',
+        fogColor: 0x24200e,
+        fogDensity: 0.048,
+        ambientColor: 0x5c5328,
+        lightColors: [0xfff5b8, 0xffe885],
+        itemColor: 0xff3b3b,
+        evoOffset: 1,
+        isBackrooms: true,
+        storyLogs: [
+            'КАССЕТА #1 (1989): «Если вы потеряли бдительность и выпали из реальности, вы окажетесь здесь...»',
+            'КАССЕТА #2 (1989): «600 миллионов квадратных миль сырых жёлтых обоев и бесконечный гул ламп.»',
+            'КАССЕТА #3 (1989): «Не смотрите на Чёрную Бактерию. Она состоит из спутанных проводов и чужих голосов.»',
+            'КАССЕТА #4 (1989): «Помехи усиливаются... Дверь с зелёной табличкой EXIT появилась в коридоре!»'
+        ],
+        nextBriefing: null,
+        map: [
+            "###################",
+            "#P..L....I....L..B#",
+            "#.##..##...##..##.#",
+            "#.....L.....L.....#",
+            "#..##...###...##..#",
+            "#I..L....M....L..I#",
+            "#..##...###...##..#",
+            "#.....L..B..L.....#",
+            "#.##..##...##..##.#",
+            "#B..L....I....L..E#",
+            "###################"
+        ]
+    }
 ];
-const ROWS = MAP.length;
-const COLS = MAP[0].length;
+
+let currentLevelIdx = 0;
+let currentLevelCfg = LEVELS[0];
+let currentMap = LEVELS[0].map;
+let currentRows = currentMap.length;
+let currentCols = currentMap[0].length;
 
 // ================= ПЕРЕМЕННЫЕ =================
-let scene, camera, renderer, dustSystem;
+let scene, camera, renderer, dustSystem, levelGroup;
 let flashlight, playerGlow, monsterLight, monsterAura;
-let monsterGroup, monsterParts = { spikes: [], tendrils: [] };
+let monsterGroup, monsterParts = { spikes: [], tendrils: [], bacteriaLimbs: [] };
+let noclipPortalMesh = null;
+
 let isPlaying = false, isPaused = false, isDead = false, screamerActive = false;
 let yaw = -Math.PI / 2, pitch = 0;
 let keys = {}, isDragging = false, lastMouseX = 0, lastMouseY = 0;
@@ -442,7 +659,7 @@ let playerEyeY = 1.72;
 let battery = 100, stamina = 100, flashOn = true, isCrouching = false;
 let collected = 0, totalItems = 4, exitUnlocked = false;
 let items = [], batteries = [], emergencyLights = [], exitDoor = null;
-let elapsedTime = 0, bobPhase = 0, stepTimer = 0;
+let elapsedTime = 0, totalCampaignTime = 0, bobPhase = 0, stepTimer = 0;
 
 // Умный ИИ + Эволюция + Звуковые таймеры
 let monsterPos = new THREE.Vector3();
@@ -453,7 +670,7 @@ let aiTimer = 0;
 let evolutionStage = 0;
 let lastKnownPlayerPos = new THREE.Vector3();
 let patrolPoints = [];
-let audioCtx, masterGain, compressor, noiseBuffer;
+let audioCtx, masterGain, compressor, humOsc1, humOsc2, humGain, noiseBuffer;
 
 // ================= УСИЛЕННОЕ АУДИО (WEB AUDIO API) =================
 function initAudio() {
@@ -463,7 +680,6 @@ function initAudio() {
     }
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    // Компрессор вытягивает тихие звуки и делает рычание читаемым на любых динамиках
     compressor = audioCtx.createDynamicsCompressor();
     compressor.threshold.setValueAtTime(-24, audioCtx.currentTime);
     compressor.knee.setValueAtTime(18, audioCtx.currentTime);
@@ -482,18 +698,36 @@ function initAudio() {
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
-    // Фоновый гул комплекса (не перекрывает рычание)
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
+    // Управляемый фоновый гул (меняется на гул люминесцентных ламп в Бэкрумс!)
+    humOsc1 = audioCtx.createOscillator();
+    humOsc2 = audioCtx.createOscillator();
     const filter = audioCtx.createBiquadFilter();
-    const g = audioCtx.createGain();
-    osc1.type = 'sawtooth'; osc1.frequency.value = 46;
-    osc2.type = 'triangle'; osc2.frequency.value = 48;
-    filter.type = 'lowpass'; filter.frequency.value = 115;
-    g.gain.value = 0.09;
-    osc1.connect(filter); osc2.connect(filter);
-    filter.connect(g); g.connect(compressor);
-    osc1.start(); osc2.start();
+    humGain = audioCtx.createGain();
+    humOsc1.type = 'sawtooth'; humOsc1.frequency.value = 46;
+    humOsc2.type = 'triangle'; humOsc2.frequency.value = 48;
+    filter.type = 'lowpass'; filter.frequency.value = 135;
+    humGain.gain.value = 0.09;
+    humOsc1.connect(filter); humOsc2.connect(filter);
+    filter.connect(humGain); humGain.connect(compressor);
+    humOsc1.start(); humOsc2.start();
+}
+
+function updateAmbientHum(isBackrooms) {
+    if (!audioCtx || !humOsc1) return;
+    if (isBackrooms) {
+        // Классический электрический гул 60 Гц ламп Закулисья
+        humOsc1.type = 'sine';
+        humOsc2.type = 'sawtooth';
+        humOsc1.frequency.value = 60;
+        humOsc2.frequency.value = 120;
+        humGain.gain.value = 0.11;
+    } else {
+        humOsc1.type = 'sawtooth';
+        humOsc2.type = 'triangle';
+        humOsc1.frequency.value = 46;
+        humOsc2.frequency.value = 48;
+        humGain.gain.value = 0.09;
+    }
 }
 
 function playClick() {
@@ -523,7 +757,7 @@ function playFlashbangSound() {
     osc.start(t); osc.stop(t + 0.52);
 }
 
-// МОЩНОЕ УТРОБНОЕ РЫЧАНИЕ (слышно даже на мобильных динамиках)
+// РЫЧАНИЕ МОНСТРА (в Закулисье Чёрная Бактерия издаёт искажённый металлический рёв и радио-треск!)
 function playMonsterGrowl(dist, aggressive = false) {
     if (!audioCtx || dist > 36) return;
     const atten = Math.pow(Math.max(0, 1 - dist / 36), 0.72);
@@ -531,7 +765,39 @@ function playMonsterGrowl(dist, aggressive = false) {
     const t = audioCtx.currentTime;
     const dur = aggressive ? 1.1 : 1.55;
 
-    // Основной грудной тон + обертон октавой выше для читаемости на любых динамиках
+    if (currentLevelCfg.isBackrooms) {
+        // Голос Чёрной Бактерии: жуткий искажённый радио-вой + треск
+        const osc = audioCtx.createOscillator();
+        const mod = audioCtx.createOscillator();
+        const modG = audioCtx.createGain();
+        const bp = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        const fStart = aggressive ? 340 : 210;
+        osc.frequency.setValueAtTime(fStart, t);
+        osc.frequency.linearRampToValueAtTime(fStart * 1.65, t + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(95, t + dur);
+
+        mod.type = 'square';
+        mod.frequency.value = aggressive ? 68 : 42;
+        modG.gain.value = 160;
+
+        bp.type = 'bandpass';
+        bp.frequency.value = 780;
+        bp.Q.value = 3.0;
+
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol * 0.85, t + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        mod.connect(modG); modG.connect(osc.frequency);
+        osc.connect(bp); bp.connect(g); g.connect(compressor);
+        osc.start(t); mod.start(t);
+        osc.stop(t + dur + 0.03); mod.stop(t + dur + 0.03);
+        return;
+    }
+
     const basePitch = (aggressive ? 92 : 68) - evolutionStage * 4 + (Math.random() * 12 - 6);
     [1, 2.02].forEach((mult, idx) => {
         const carrier = audioCtx.createOscillator();
@@ -545,12 +811,10 @@ function playMonsterGrowl(dist, aggressive = false) {
         carrier.frequency.linearRampToValueAtTime(basePitch * mult * (aggressive ? 1.28 : 0.86), t + dur * 0.45);
         carrier.frequency.exponentialRampToValueAtTime(basePitch * mult * 0.65, t + dur);
 
-        // Вибрация голосовых связок
         mod.type = 'triangle';
         mod.frequency.setValueAtTime(aggressive ? 36 : 26, t);
         modGain.gain.setValueAtTime((aggressive ? 55 : 35) * mult, t);
 
-        // Среднечастотный резонанс пасти (340-540 Гц)
         formant.type = 'bandpass';
         formant.frequency.setValueAtTime(aggressive ? 480 : 340, t);
         formant.Q.value = 2.2;
@@ -571,7 +835,7 @@ function playMonsterGrowl(dist, aggressive = false) {
     });
 }
 
-// ЗВУК ПОИСКА СЛЕДА: громкие костяные щелчки + тяжёлое принюхивание
+// ЗВУК ПОИСКА СЛЕДА
 function playInvestigateSound(dist) {
     if (!audioCtx || dist > 32) return;
     const atten = Math.pow(Math.max(0, 1 - dist / 32), 0.75);
@@ -586,11 +850,11 @@ function playInvestigateSound(dist) {
         const g = audioCtx.createGain();
 
         osc.type = 'square';
-        osc.frequency.setValueAtTime(1250 + i * 160, ct);
+        osc.frequency.setValueAtTime((currentLevelCfg.isBackrooms ? 1850 : 1250) + i * 160, ct);
         osc.frequency.exponentialRampToValueAtTime(260, ct + 0.04);
 
         f.type = 'bandpass';
-        f.frequency.value = 1050;
+        f.frequency.value = 1150;
         f.Q.value = 2.4;
 
         g.gain.setValueAtTime(vol, ct);
@@ -621,8 +885,21 @@ function playInvestigateSound(dist) {
 function playFacilityAmbience() {
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
-    const type = Math.floor(Math.random() * 2);
+    if (currentLevelCfg.isBackrooms) {
+        // Треск перегорающей лампы в Закулисье
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 4;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        src.connect(bp); bp.connect(g); g.connect(compressor);
+        src.start(t); src.stop(t + 0.3);
+        return;
+    }
 
+    const type = Math.floor(Math.random() * 2);
     if (type === 0) {
         const osc = audioCtx.createOscillator();
         const f = audioCtx.createBiquadFilter();
@@ -671,7 +948,10 @@ function playStep(sprinting) {
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuffer;
     const f = audioCtx.createBiquadFilter();
-    f.type = 'bandpass'; f.frequency.value = sprinting ? 360 : 240; f.Q.value = 1.8;
+    // В Бэкрумс мягкие влажные шаги по ковролину
+    f.type = 'bandpass';
+    f.frequency.value = currentLevelCfg.isBackrooms ? (sprinting ? 210 : 145) : (sprinting ? 360 : 240);
+    f.Q.value = 1.8;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(sprinting ? 0.24 : 0.12, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.11);
@@ -686,10 +966,10 @@ function playMonsterStep(dist) {
     const t = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(112 - evolutionStage * 6, t);
+    osc.type = currentLevelCfg.isBackrooms ? 'square' : 'triangle';
+    osc.frequency.setValueAtTime(currentLevelCfg.isBackrooms ? 180 : (112 - evolutionStage * 6), t);
     osc.frequency.exponentialRampToValueAtTime(36, t + 0.18);
-    g.gain.setValueAtTime(vol, t);
+    g.gain.setValueAtTime(vol * (currentLevelCfg.isBackrooms ? 0.6 : 1), t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
     osc.connect(g); g.connect(compressor);
     osc.start(t); osc.stop(t + 0.21);
@@ -734,9 +1014,9 @@ function playGlitchBurst() {
     f.type = 'highpass'; f.frequency.value = 600;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.55, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
     src.connect(f); f.connect(g); g.connect(compressor);
-    src.start(); src.stop(t + 0.24);
+    src.start(); src.stop(t + 0.28);
 }
 
 function playScreamerSound(variant) {
@@ -747,7 +1027,8 @@ function playScreamerSound(variant) {
     const presets = [
         { freqs: [420, 595, 840, 1150], modF: 36, noiseF: 1400, type: 'sawtooth' },
         { freqs: [145, 220, 330, 480],  modF: 52, noiseF: 720,  type: 'square' },
-        { freqs: [660, 990, 1420, 2100],modF: 78, noiseF: 2200, type: 'sawtooth' }
+        { freqs: [660, 990, 1420, 2100],modF: 78, noiseF: 2200, type: 'sawtooth' },
+        { freqs: [310, 620, 1240, 2480],modF: 95, noiseF: 3000, type: 'square' } // 3: Бактерия из Закулисья
     ];
     const p = presets[variant % presets.length];
 
@@ -786,21 +1067,56 @@ function playScreamerSound(variant) {
     nSrc.start(t); nSrc.stop(t + dur);
 }
 
-// ================= ПРОЦЕДУРНЫЕ ТЕКСТУРЫ И 3 ЛИЦА СКРИМЕРА =================
-function createWallTexture() {
+// ================= ТЕКСТУРЫ БУНКЕРА И ЗАКУЛИСЬЯ =================
+function createWallTexture(theme) {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#525962';
+
+    if (theme === 'backrooms') {
+        // Классические жёлтые обои Level 0 с вертикальными полосами и узором
+        ctx.fillStyle = '#c4b154';
+        ctx.fillRect(0, 0, 256, 256);
+
+        ctx.fillStyle = 'rgba(155, 136, 46, 0.45)';
+        for (let x = 0; x < 256; x += 32) {
+            ctx.fillRect(x, 0, 12, 256);
+        }
+        // Повторяющийся орнамент обоев
+        ctx.strokeStyle = 'rgba(130, 112, 32, 0.55)';
+        ctx.lineWidth = 2;
+        for (let y = 24; y < 256; y += 64) {
+            for (let x = 24; x < 256; x += 64) {
+                ctx.beginPath();
+                ctx.moveTo(x, y - 12); ctx.lineTo(x + 10, y);
+                ctx.lineTo(x, y + 12); ctx.lineTo(x - 10, y);
+                ctx.closePath(); ctx.stroke();
+            }
+        }
+        // Плинтус внизу
+        ctx.fillStyle = '#6e5c2c';
+        ctx.fillRect(0, 232, 256, 24);
+        // Пятна сырости
+        for (let i = 0; i < 1600; i++) {
+            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,220,0.04)' : 'rgba(60,50,10,0.08)';
+            ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+        }
+        return new THREE.CanvasTexture(c);
+    }
+
+    // Бункер (вариации цвета по главам)
+    const baseColors = { quarantine: '#525962', reactor: '#3b4f48', core: '#4f383c' };
+    const stripeColors = { quarantine: '#a37b16', reactor: '#1e9e68', core: '#b82525' };
+    ctx.fillStyle = baseColors[theme] || '#525962';
     ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = '#2d3238';
+    ctx.strokeStyle = '#25292e';
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, 252, 252);
     ctx.beginPath(); ctx.moveTo(128, 0); ctx.lineTo(128, 256); ctx.stroke();
 
-    ctx.fillStyle = '#22262b';
+    ctx.fillStyle = '#1e2226';
     ctx.fillRect(0, 205, 256, 51);
-    ctx.fillStyle = '#a37b16';
+    ctx.fillStyle = stripeColors[theme] || '#a37b16';
     for (let x = -32; x < 280; x += 28) {
         ctx.beginPath();
         ctx.moveTo(x, 205); ctx.lineTo(x + 14, 205);
@@ -814,23 +1130,57 @@ function createWallTexture() {
     return new THREE.CanvasTexture(c);
 }
 
-function createFloorTexture() {
+function createFloorTexture(theme, cols, rows) {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#363b42';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = '#1e2228';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
-    ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
-    for (let i = 0; i < 1800; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.09)';
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+
+    if (theme === 'backrooms') {
+        // Сырой бежево-горчичный ковролин Закулисья
+        ctx.fillStyle = '#8f7d3b';
+        ctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 4500; i++) {
+            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(210,190,110,0.08)' : 'rgba(45,38,12,0.14)';
+            ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+        }
+    } else {
+        ctx.fillStyle = theme === 'reactor' ? '#2c3d38' : '#363b42';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#1e2228';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
+        ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
+        for (let i = 0; i < 1800; i++) {
+            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.09)';
+            ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+        }
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(COLS, ROWS);
+    tex.repeat.set(cols, rows);
+    return tex;
+}
+
+function createCeilingTexture(theme, cols, rows) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+
+    if (theme === 'backrooms') {
+        // Офисный подвесной потолок Армстронг
+        ctx.fillStyle = '#b5ab79';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#6e6644';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 0, 128, 128);
+        ctx.strokeRect(0, 128, 128, 128); ctx.strokeRect(128, 128, 128, 128);
+    } else {
+        ctx.fillStyle = '#1e2228';
+        ctx.fillRect(0, 0, 256, 256);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(cols, rows);
     return tex;
 }
 
@@ -871,10 +1221,42 @@ function createMonsterSkinTexture() {
     return new THREE.CanvasTexture(c);
 }
 
+// 4 ЛИЦА СКРИМЕРА (4-й вариант — ЧЁРНАЯ БАКТЕРИЯ ИЗ ЗАКУЛИСЬЯ!)
 function drawScreamerFace(variant = 0) {
     const c = document.getElementById('screamer-face');
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, 600, 600);
+
+    if (variant === 3) {
+        // ВАРИАНТ 4: ЧЁРНАЯ БАКТЕРИЯ (Black Bacteria / Howler)
+        ctx.fillStyle = '#040404';
+        ctx.beginPath();
+        ctx.ellipse(300, 300, 145, 255, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Спутанные чёрные проволочные жгуты вокруг головы
+        ctx.strokeStyle = '#070707';
+        for (let i = 0; i < 45; i++) {
+            ctx.lineWidth = 3 + Math.random() * 9;
+            ctx.beginPath();
+            ctx.moveTo(300 + (Math.random() - 0.5) * 180, 300 + (Math.random() - 0.5) * 320);
+            ctx.bezierCurveTo(
+                Math.random() * 600, Math.random() * 600,
+                Math.random() * 600, Math.random() * 600,
+                Math.random() * 600, Math.random() * 600
+            );
+            ctx.stroke();
+        }
+
+        // Асимметричные белые точки глаз и дыры вместо лица
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#fff6b3'; ctx.shadowBlur = 20;
+        ctx.beginPath(); ctx.arc(245, 210, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(362, 235, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(295, 340, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        return;
+    }
 
     if (variant === 0) {
         const g = ctx.createRadialGradient(300, 290, 40, 300, 300, 250);
@@ -962,7 +1344,7 @@ function drawScreamerFace(variant = 0) {
     }
 }
 
-// ================= 3D СЦЕНА =================
+// ================= ИНИЦИАЛИЗАЦИЯ СЦЕНЫ И ЗАГРУЗКА УРОВНЕЙ =================
 function initScene() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x040609);
@@ -982,7 +1364,7 @@ function initScene() {
 
     const hemi = new THREE.HemisphereLight(0x384b61, 0x15181d, 0.35);
     scene.add(hemi);
-    scene.add(new THREE.AmbientLight(0x1b222c, 0.28));
+    scene.add(new THREE.AmbientLight(0x1b222c, 0.32));
 
     flashlight = new THREE.SpotLight(0xfff6e5, 5.2, 34, Math.PI / 3.9, 0.45, 1.0);
     flashlight.castShadow = true;
@@ -995,64 +1377,134 @@ function initScene() {
     camera.add(flashlight);
     camera.add(flashlight.target);
 
-    playerGlow = new THREE.PointLight(0x8fa8c8, 0.42, 6.5, 1.2);
+    playerGlow = new THREE.PointLight(0x8fa8c8, 0.45, 6.5, 1.2);
     camera.add(playerGlow);
 
     monsterLight = new THREE.PointLight(0xff2222, 0, 6);
     camera.add(monsterLight);
 
-    buildMap();
-    buildMonster();
+    levelGroup = new THREE.Group();
+    scene.add(levelGroup);
+}
+
+function loadLevel(lvlIdx) {
+    currentLevelIdx = lvlIdx;
+    currentLevelCfg = LEVELS[lvlIdx];
+    currentMap = currentLevelCfg.map;
+    currentRows = currentMap.length;
+    currentCols = currentMap[0].length;
+
+    // Очистка предыдущего уровня
+    while (levelGroup.children.length > 0) {
+        levelGroup.remove(levelGroup.children[0]);
+    }
+    items = [];
+    batteries = [];
+    emergencyLights = [];
+    patrolPoints = [];
+    noclipPortalMesh = null;
+    monsterPath = [];
+
+    collected = 0;
+    exitUnlocked = false;
+    elapsedTime = 0;
+    battery = 100;
+    stamina = 100;
+    flashOn = true;
+    isCrouching = false;
+    touchCrouchToggle = false;
+    isDead = false;
+    screamerActive = false;
+    aiState = 'PATROL';
+    aiTimer = 0;
+    yaw = -Math.PI / 2;
+    pitch = 0;
+
+    // Атмосфера уровня
+    scene.background.setHex(currentLevelCfg.fogColor);
+    scene.fog.color.setHex(currentLevelCfg.fogColor);
+    scene.fog.density = currentLevelCfg.fogDensity;
+    updateAmbientHum(currentLevelCfg.isBackrooms);
+
+    // Построение карты и монстра
+    buildMapForLevel();
+    if (currentLevelCfg.isBackrooms) {
+        buildBlackBacteria();
+    } else {
+        buildMonster();
+    }
     buildDust();
-    drawScreamerFace(0);
+
+    // Стартовая мутация для уровня
+    setMonsterEvolution(diffCfg.startEvolution + currentLevelCfg.evoOffset, false);
+
+    // Обновление HUD
+    totalItems = items.length;
+    document.getElementById('level-title-hud').textContent = currentLevelCfg.hudTitle;
+    document.getElementById('obj-text').textContent = `Собрать ${currentLevelCfg.itemName}: 0 / ${totalItems}`;
+    document.getElementById('cam-code').textContent = currentLevelCfg.code;
+    document.getElementById('t-flash').classList.add('active');
+    document.getElementById('t-crouch').classList.remove('active');
+    document.getElementById('danger-overlay').style.opacity = '0';
+
+    // Показать первый сюжетный лог уровня
+    if (currentLevelCfg.storyLogs && currentLevelCfg.storyLogs.length > 0) {
+        showStoryLog(currentLevelCfg.storyLogs[0]);
+    }
 }
 
 function buildDust() {
-    const count = 450;
+    const count = 420;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-        pos[i * 3] = Math.random() * COLS * CELL;
+        pos[i * 3] = Math.random() * currentCols * CELL;
         pos[i * 3 + 1] = 0.2 + Math.random() * (WALL_H - 0.4);
-        pos[i * 3 + 2] = Math.random() * ROWS * CELL;
+        pos[i * 3 + 2] = Math.random() * currentRows * CELL;
     }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({ color: 0x9fb3c8, size: 0.045, transparent: true, opacity: 0.45 });
+    const mat = new THREE.PointsMaterial({
+        color: currentLevelCfg.isBackrooms ? 0xfff3a8 : 0x9fb3c8,
+        size: 0.045, transparent: true, opacity: 0.45
+    });
     dustSystem = new THREE.Points(geo, mat);
-    scene.add(dustSystem);
+    levelGroup.add(dustSystem);
 }
 
-function buildMap() {
-    const wallTex = createWallTexture();
-    const floorTex = createFloorTexture();
-    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, bumpMap: wallTex, bumpScale: 0.04, roughness: 0.78 });
-    const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, bumpMap: floorTex, bumpScale: 0.03, roughness: 0.55 });
-    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.85 });
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x454c54, roughness: 0.6, metalness: 0.3 });
+function buildMapForLevel() {
+    const theme = currentLevelCfg.theme;
+    const wallTex = createWallTexture(theme);
+    const floorTex = createFloorTexture(theme, currentCols, currentRows);
+    const ceilTex = createCeilingTexture(theme, currentCols, currentRows);
 
-    const wTotal = COLS * CELL, hTotal = ROWS * CELL;
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, bumpMap: wallTex, bumpScale: 0.03, roughness: theme === 'backrooms' ? 0.85 : 0.75 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, bumpMap: floorTex, bumpScale: 0.03, roughness: theme === 'backrooms' ? 0.92 : 0.55 });
+    const ceilMat = new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 0.85 });
+    const pillarMat = new THREE.MeshStandardMaterial({ color: theme === 'backrooms' ? 0x9c8b44 : 0x454c54, roughness: 0.6, metalness: 0.2 });
+
+    const wTotal = currentCols * CELL, hTotal = currentRows * CELL;
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(wTotal, hTotal), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(wTotal / 2 - CELL / 2, 0, hTotal / 2 - CELL / 2);
     floor.receiveShadow = true;
-    scene.add(floor);
+    levelGroup.add(floor);
 
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(wTotal, hTotal), ceilMat);
     ceil.rotation.x = Math.PI / 2;
     ceil.position.set(wTotal / 2 - CELL / 2, WALL_H, hTotal / 2 - CELL / 2);
-    scene.add(ceil);
+    levelGroup.add(ceil);
 
     const wallGeo = new THREE.BoxGeometry(CELL, WALL_H, CELL);
-    const itemGeo = new THREE.BoxGeometry(0.5, 0.3, 0.4);
+    const itemGeo = currentLevelCfg.isBackrooms ? new THREE.BoxGeometry(0.45, 0.08, 0.28) : new THREE.BoxGeometry(0.5, 0.3, 0.4);
     const pedGeo = new THREE.CylinderGeometry(0.32, 0.4, 0.65, 12);
     const batGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.32, 12);
 
-    for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-            const ch = MAP[r][c];
+    for (let r = 0; r < currentRows; r++) {
+        for (let c = 0; c < currentCols; c++) {
+            const ch = currentMap[r][c];
             const wx = c * CELL, wz = r * CELL;
 
-            if (ch !== '#' && (r + c) % 4 === 0) {
+            if (ch !== '#' && ch !== 'N' && (r + c) % 4 === 0) {
                 patrolPoints.push(new THREE.Vector3(wx, 0, wz));
             }
 
@@ -1060,7 +1512,16 @@ function buildMap() {
                 const wall = new THREE.Mesh(wallGeo, wallMat);
                 wall.position.set(wx, WALL_H / 2, wz);
                 wall.castShadow = true; wall.receiveShadow = true;
-                scene.add(wall);
+                levelGroup.add(wall);
+            } else if (ch === 'N') {
+                // Секретная стена No-Clip (выглядит почти как обычная стена, но слегка мерцает)
+                const glitchMat = wallMat.clone();
+                glitchMat.emissive = new THREE.Color(0x3a3208);
+                glitchMat.emissiveIntensity = 0.35;
+                const wall = new THREE.Mesh(wallGeo, glitchMat);
+                wall.position.set(wx, WALL_H / 2, wz);
+                levelGroup.add(wall);
+                noclipPortalMesh = wall;
             } else if (ch === 'P') {
                 playerPos.set(wx, 1.72, wz);
             } else if (ch === 'M') {
@@ -1068,12 +1529,13 @@ function buildMap() {
             } else if (ch === 'I') {
                 const ped = new THREE.Mesh(pedGeo, pillarMat);
                 ped.position.set(wx, 0.325, wz);
-                const mat = new THREE.MeshStandardMaterial({ color: 0x113311, emissive: 0x00ff66, emissiveIntensity: 1.2 });
+                const iCol = currentLevelCfg.itemColor;
+                const mat = new THREE.MeshStandardMaterial({ color: 0x181818, emissive: iCol, emissiveIntensity: 1.25 });
                 const mesh = new THREE.Mesh(itemGeo, mat);
                 mesh.position.set(wx, 0.95, wz);
-                const light = new THREE.PointLight(0x00ff77, 1.7, 7.5, 1.0);
+                const light = new THREE.PointLight(iCol, 1.8, 7.5, 1.0);
                 light.position.set(wx, 1.2, wz);
-                scene.add(ped, mesh, light);
+                levelGroup.add(ped, mesh, light);
                 items.push({ mesh, light, pos: new THREE.Vector3(wx, 1, wz), taken: false });
             } else if (ch === 'B') {
                 const mat = new THREE.MeshStandardMaterial({ color: 0x553300, emissive: 0xffcc00, emissiveIntensity: 1.0 });
@@ -1081,16 +1543,17 @@ function buildMap() {
                 mesh.position.set(wx, 0.55, wz);
                 const light = new THREE.PointLight(0xffcc00, 1.0, 5.5, 1.0);
                 light.position.set(wx, 0.7, wz);
-                scene.add(mesh, light);
+                levelGroup.add(mesh, light);
                 batteries.push({ mesh, light, pos: new THREE.Vector3(wx, 0.55, wz), taken: false });
             } else if (ch === 'L') {
-                const isRed = (r + c) % 2 === 0;
-                const colorHex = isRed ? 0xff4422 : 0x55bbff;
-                const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.24), new THREE.MeshBasicMaterial({ color: colorHex }));
-                bulb.position.set(wx, WALL_H - 0.06, wz);
-                const pt = new THREE.PointLight(colorHex, 1.65, 11.5, 1.1);
+                const cols = currentLevelCfg.lightColors;
+                const colorHex = cols[(r + c) % cols.length];
+                const bulbGeo = currentLevelCfg.isBackrooms ? new THREE.BoxGeometry(1.5, 0.08, 0.75) : new THREE.BoxGeometry(0.9, 0.1, 0.24);
+                const bulb = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: colorHex }));
+                bulb.position.set(wx, WALL_H - 0.05, wz);
+                const pt = new THREE.PointLight(colorHex, currentLevelCfg.isBackrooms ? 2.1 : 1.65, 12.5, 1.1);
                 pt.position.set(wx, WALL_H - 0.45, wz);
-                scene.add(bulb, pt);
+                levelGroup.add(bulb, pt);
                 emergencyLights.push({ bulb, pt, colorHex, seed: Math.random() * 100 });
             } else if (ch === 'E') {
                 const doorMat = new THREE.MeshStandardMaterial({ color: 0x333840, emissive: 0xcc1111, emissiveIntensity: 0.9 });
@@ -1098,31 +1561,23 @@ function buildMap() {
                 door.position.set(wx, 1.7, wz);
                 const light = new THREE.PointLight(0xff2222, 2.2, 9, 1.0);
                 light.position.set(wx, 2.6, wz);
-                scene.add(door, light);
+                levelGroup.add(door, light);
                 exitDoor = { mesh: door, light, pos: new THREE.Vector3(wx, 1.5, wz) };
             }
         }
     }
 }
 
-// ================= ДЕТАЛИЗИРОВАННЫЙ АНАТОМИЧЕСКИЙ МОНСТР =================
+// ================= МОДЕЛЬ 1: АНАТОМИЧЕСКИЙ МОНСТР СЕКТОРА-09 =================
 function buildMonster() {
     monsterGroup = new THREE.Group();
+    monsterParts = { spikes: [], tendrils: [], bacteriaLimbs: [] };
     const skinTex = createMonsterSkinTexture();
 
-    const fleshMat = new THREE.MeshStandardMaterial({
-        map: skinTex, bumpMap: skinTex, bumpScale: 0.06,
-        roughness: 0.52, metalness: 0.08
-    });
-    const boneMat = new THREE.MeshStandardMaterial({
-        color: 0xd8cdb8, roughness: 0.42, metalness: 0.05
-    });
-    const darkFleshMat = new THREE.MeshStandardMaterial({
-        color: 0x26090c, roughness: 0.35
-    });
-    const coreMat = new THREE.MeshStandardMaterial({
-        color: 0x550000, emissive: 0xff1111, emissiveIntensity: 1.4, roughness: 0.2
-    });
+    const fleshMat = new THREE.MeshStandardMaterial({ map: skinTex, bumpMap: skinTex, bumpScale: 0.06, roughness: 0.52, metalness: 0.08 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xd8cdb8, roughness: 0.42, metalness: 0.05 });
+    const darkFleshMat = new THREE.MeshStandardMaterial({ color: 0x26090c, roughness: 0.35 });
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff1111, emissiveIntensity: 1.4, roughness: 0.2 });
     const eyeSocketMat = new THREE.MeshBasicMaterial({ color: 0x040000 });
     const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0xff1a1a });
 
@@ -1296,35 +1751,151 @@ function buildMonster() {
     monsterGroup.add(monsterAura);
 
     monsterGroup.position.copy(monsterPos);
-    scene.add(monsterGroup);
+    levelGroup.add(monsterGroup);
+}
+
+// ================= МОДЕЛЬ 2: «ЧЁРНАЯ БАКТЕРИЯ» (BACKROOMS ПАСХАЛКА) =================
+function buildBlackBacteria() {
+    monsterGroup = new THREE.Group();
+    monsterParts = { spikes: [], tendrils: [], bacteriaLimbs: [] };
+
+    const voidMat = new THREE.MeshStandardMaterial({
+        color: 0x050505, roughness: 0.9, metalness: 0.15
+    });
+    const whiteEyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    const bodyRig = new THREE.Group();
+    bodyRig.position.y = 1.35;
+    monsterParts.bodyRig = bodyRig;
+    monsterGroup.add(bodyRig);
+
+    // Высокий проволочно-тонкий торс из переплетённых чёрных стержней
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.45, 6), voidMat);
+    spine.position.y = 0.65;
+    bodyRig.add(spine);
+
+    // Спутанные чёрные жгуты и рёбра-провода вокруг тела
+    for (let i = 0; i < 16; i++) {
+        const wire = new THREE.Mesh(new THREE.TorusGeometry(0.14 + (i % 4) * 0.04, 0.014, 5, 10), voidMat);
+        wire.position.set((Math.random() - 0.5) * 0.08, 0.25 + i * 0.075, (Math.random() - 0.5) * 0.08);
+        wire.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        bodyRig.add(wire);
+        monsterParts.tendrils.push(wire);
+    }
+
+    const heartCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), voidMat);
+    heartCore.position.set(0, 0.85, 0);
+    monsterParts.heartCore = heartCore;
+    bodyRig.add(heartCore);
+
+    // Искажённая асимметричная голова Бактерии
+    const head = new THREE.Group();
+    head.position.set(0, 1.52, 0.12);
+    monsterParts.head = head;
+    bodyRig.add(head);
+
+    const headKnot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), voidMat);
+    headKnot.scale.set(0.75, 1.45, 0.85);
+    head.add(headKnot);
+
+    // Торчащие из головы чёрные усики/антенны
+    for (let a = 0; a < 7; a++) {
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.02, 0.55, 4), voidMat);
+        ant.position.set((Math.random() - 0.5) * 0.2, 0.2, (Math.random() - 0.5) * 0.15);
+        ant.rotation.set((Math.random() - 0.5) * 1.2, 0, (Math.random() - 0.5) * 1.2);
+        head.add(ant);
+    }
+
+    // Две светящиеся белые точки глаз разного размера
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), whiteEyeMat);
+    eyeL.position.set(-0.07, 0.08, 0.18);
+    const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), whiteEyeMat);
+    eyeR.position.set(0.08, 0.02, 0.18);
+    head.add(eyeL, eyeR);
+
+    const jawGroup = new THREE.Group();
+    monsterParts.jaw = jawGroup;
+    head.add(jawGroup);
+
+    // Сверхдлинные костлявые руки до самого пола
+    [-1, 1].forEach(side => {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * 0.26, 1.25, 0.05);
+
+        const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.95, 5), voidMat);
+        arm1.position.y = -0.46;
+        shoulder.add(arm1);
+
+        const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.015, 0.95, 5), voidMat);
+        arm2.position.set(0, -1.35, 0.18);
+        arm2.rotation.x = -0.35;
+        shoulder.add(arm2);
+
+        // Длинные пальцы-иглы
+        for (let f = -1; f <= 1; f++) {
+            const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.01, 0.35, 4), voidMat);
+            finger.position.set(f * 0.03, -1.85, 0.28);
+            finger.rotation.z = f * 0.18;
+            shoulder.add(finger);
+        }
+
+        if (side === -1) monsterParts.leftArm = shoulder;
+        else monsterParts.rightArm = shoulder;
+        bodyRig.add(shoulder);
+    });
+
+    // Длинные ходульные ноги
+    [-1, 1].forEach(side => {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.14, 1.35, 0);
+
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.022, 1.35, 5), voidMat);
+        leg.position.y = -0.67;
+        hip.add(leg);
+
+        if (side === -1) monsterParts.leftLeg = hip;
+        else monsterParts.rightLeg = hip;
+        monsterGroup.add(hip);
+    });
+
+    // Тёмная аура помех вокруг Бактерии
+    monsterAura = new THREE.PointLight(0xffffff, 0.9, 6.5, 1.4);
+    monsterAura.position.set(0, 2.2, 0.2);
+    monsterGroup.add(monsterAura);
+
+    monsterGroup.position.copy(monsterPos);
+    levelGroup.add(monsterGroup);
 }
 
 function setMonsterEvolution(stage, announce = false) {
     evolutionStage = Math.min(4, stage);
     const roman = ['I', 'II', 'III', 'IV', 'V'][evolutionStage];
     const badge = document.getElementById('evo-badge');
-    badge.textContent = `МУТАЦИЯ: ${roman}`;
+    badge.textContent = currentLevelCfg.isBackrooms ? `БАКТЕРИЯ: ${roman}` : `МУТАЦИЯ: ${roman}`;
 
-    const spikeScale = 0.2 + evolutionStage * 0.35;
-    monsterParts.spikes.forEach((sp, i) => {
-        const s = evolutionStage === 0 ? 0.01 : spikeScale * (1 + (i % 2) * 0.25);
-        sp.scale.set(s, s, s);
-    });
+    if (!currentLevelCfg.isBackrooms) {
+        const spikeScale = 0.2 + evolutionStage * 0.35;
+        monsterParts.spikes.forEach((sp, i) => {
+            const s = evolutionStage === 0 ? 0.01 : spikeScale * (1 + (i % 2) * 0.25);
+            sp.scale.set(s, s, s);
+        });
 
-    const tendrilScale = evolutionStage >= 2 ? (0.55 + (evolutionStage - 2) * 0.3) : 0.01;
-    monsterParts.tendrils.forEach(t => {
-        t.scale.set(tendrilScale, tendrilScale, tendrilScale);
-    });
+        const tendrilScale = evolutionStage >= 2 ? (0.55 + (evolutionStage - 2) * 0.3) : 0.01;
+        monsterParts.tendrils.forEach(t => {
+            t.scale.set(tendrilScale, tendrilScale, tendrilScale);
+        });
+    }
 
-    monsterAura.intensity = 1.6 + evolutionStage * 0.45;
-    monsterAura.distance = 8 + evolutionStage * 1.2;
+    monsterAura.intensity = (currentLevelCfg.isBackrooms ? 0.9 : 1.6) + evolutionStage * 0.35;
 
     if (announce) {
         playMutationRoar();
         const mf = document.getElementById('mutation-flash');
         mf.style.opacity = '0.9';
         setTimeout(() => { mf.style.opacity = '0'; }, 420);
-        showAlert(`СУЩЕСТВО МУТИРОВАЛО (СТАДИЯ ${roman})! ОНО СТАЛО БЫСТРЕЕ`);
+        showAlert(currentLevelCfg.isBackrooms
+            ? `ЧЁРНАЯ БАКТЕРИЯ УСИЛИЛАСЬ (ФАЗА ${roman})!`
+            : `СУЩЕСТВО МУТИРОВАЛО (СТАДИЯ ${roman})!`);
     }
 }
 
@@ -1337,7 +1908,7 @@ function isWallAt(x, z, radius = 0.42) {
     for (const [cx, cz] of checks) {
         const c = Math.round(cx / CELL);
         const r = Math.round(cz / CELL);
-        if (r < 0 || r >= ROWS || c < 0 || c >= COLS || MAP[r][c] === '#') return true;
+        if (r < 0 || r >= currentRows || c < 0 || c >= currentCols || currentMap[r][c] === '#') return true;
     }
     return false;
 }
@@ -1351,7 +1922,7 @@ function hasLineOfSight(posA, posB) {
         const z = posA.z + (posB.z - posA.z) * t;
         const c = Math.round(x / CELL);
         const r = Math.round(z / CELL);
-        if (r < 0 || r >= ROWS || c < 0 || c >= COLS || MAP[r][c] === '#') return false;
+        if (r < 0 || r >= currentRows || c < 0 || c >= currentCols || currentMap[r][c] === '#') return false;
     }
     return true;
 }
@@ -1381,7 +1952,7 @@ function findPathBFS(startPos, targetPos) {
         for (const [dr, dc] of dirs) {
             const nr = r + dr, nc = c + dc;
             const key = `${nr},${nc}`;
-            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && MAP[nr][nc] !== '#' && !visited.has(key)) {
+            if (nr >= 0 && nr < currentRows && nc >= 0 && nc < currentCols && currentMap[nr][nc] !== '#' && !visited.has(key)) {
                 visited.add(key);
                 parent[key] = `${r},${c}`;
                 queue.push([nr, nc]);
@@ -1389,6 +1960,22 @@ function findPathBFS(startPos, targetPos) {
         }
     }
     return [];
+}
+
+// ================= ПАСХАЛКА: ПЕРЕХОД В ЗАКУЛИСЬЕ (NO-CLIP) =================
+function enterBackroomsEasterEgg() {
+    isPlaying = false;
+    playGlitchBurst();
+    const nf = document.getElementById('noclip-flash');
+    nf.style.opacity = '1';
+
+    setTimeout(() => {
+        loadLevel(3); // Уровень 3 — Закулисье
+        nf.style.opacity = '0';
+        isPlaying = true;
+        clock.getDelta();
+        showAlert('ВЫ ПРОВАЛИЛИСЬ СКВОЗЬ РЕАЛЬНОСТЬ: УРОВЕНЬ 0');
+    }, 650);
 }
 
 // ================= УФ-ВСПЫШКА =================
@@ -1417,13 +2004,13 @@ function triggerUVFlash() {
         aiTimer = actualStun;
         monsterPath = [];
         playMonsterGrowl(dist, true);
-        showAlert(`СУЩЕСТВО ОСЛЕПЛЕНО НА ${actualStun.toFixed(1)} СЕК!`);
+        showAlert(`ОСЛЕПЛЕНО НА ${actualStun.toFixed(1)} СЕК!`);
     }
 }
 
 // ================= СКРИМЕР =================
 function triggerHallucination() {
-    drawScreamerFace(Math.floor(Math.random() * 3));
+    drawScreamerFace(currentLevelCfg.isBackrooms ? 3 : Math.floor(Math.random() * 3));
     playGlitchBurst();
     const faceOverlay = document.getElementById('screamer-overlay');
     faceOverlay.style.display = 'flex';
@@ -1437,7 +2024,7 @@ function triggerScreamer() {
     isPlaying = false;
     try { document.exitPointerLock(); } catch (e) {}
 
-    const variant = evolutionStage >= 3 ? 2 : Math.floor(Math.random() * 3);
+    const variant = currentLevelCfg.isBackrooms ? 3 : (evolutionStage >= 3 ? 2 : Math.floor(Math.random() * 3));
     drawScreamerFace(variant);
     playScreamerSound(variant);
 
@@ -1447,9 +2034,9 @@ function triggerScreamer() {
 
     const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, yaw, 0));
     monsterGroup.position.copy(camera.position).add(forward.multiplyScalar(0.92));
-    monsterGroup.position.y = camera.position.y - 2.3;
+    monsterGroup.position.y = camera.position.y - (currentLevelCfg.isBackrooms ? 2.65 : 2.3);
     monsterGroup.lookAt(camera.position.x, monsterGroup.position.y, camera.position.z);
-    monsterParts.jaw.rotation.x = 0.58;
+    if (monsterParts.jaw) monsterParts.jaw.rotation.x = 0.58;
 
     camera.lookAt(monsterGroup.position.x, monsterGroup.position.y + 2.32, monsterGroup.position.z);
     flashlight.intensity = 0;
@@ -1482,7 +2069,9 @@ function triggerScreamer() {
             isDead = true;
             faceOverlay.style.display = 'none';
             flash.style.opacity = '0';
-            document.getElementById('death-stats').textContent = `Сложность: ${diffCfg.name} | Ящиков: ${collected}/${totalItems} | Время: ${document.getElementById('timer-text').textContent}`;
+            camera.rotation.z = 0;
+            document.getElementById('death-title').textContent = currentLevelCfg.isBackrooms ? 'ПОГЛОЩЁН ЗАКУЛИСЬЕМ' : 'СИГНАЛ ПОТЕРЯН';
+            document.getElementById('death-stats').textContent = `${currentLevelCfg.hudTitle} | Собрано: ${collected}/${totalItems} | Время: ${document.getElementById('timer-text').textContent}`;
             document.getElementById('death-screen').style.display = 'flex';
         }
     }, 45);
@@ -1496,6 +2085,15 @@ function showAlert(msg) {
     setTimeout(() => { el.style.opacity = '0'; }, 2800);
 }
 
+let storyToastTimeout = null;
+function showStoryLog(text) {
+    const el = document.getElementById('story-log-toast');
+    el.textContent = text;
+    el.style.opacity = '1';
+    if (storyToastTimeout) clearTimeout(storyToastTimeout);
+    storyToastTimeout = setTimeout(() => { el.style.opacity = '0'; }, 5500);
+}
+
 function updateMonsterAI(dt, distToPlayer, noiseRadius) {
     const badge = document.getElementById('ai-state-badge');
 
@@ -1503,7 +2101,9 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
     monsterParts.heartCore.scale.set(corePulse, corePulse, corePulse);
 
     monsterParts.tendrils.forEach((t, idx) => {
-        if (evolutionStage >= 2) {
+        if (currentLevelCfg.isBackrooms) {
+            t.rotation.y += dt * (idx % 2 === 0 ? 1.5 : -1.5);
+        } else if (evolutionStage >= 2) {
             t.rotation.x = -0.35 + Math.sin(elapsedTime * 5 + idx * 2) * 0.25;
         }
     });
@@ -1519,7 +2119,7 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
             aiState = 'INVESTIGATE';
             aiTimer = 3.2;
             investigateSoundTimer = 0.1;
-            monsterAura.color.setHex(0xff1a1a);
+            monsterAura.color.setHex(currentLevelCfg.isBackrooms ? 0xffffff : 0xff1a1a);
         }
         return;
     }
@@ -1645,8 +2245,10 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
     const targetLean = isChasing ? 0.32 : (aiState === 'INVESTIGATE' ? 0.2 : 0.08);
     monsterParts.bodyRig.rotation.x += (targetLean - monsterParts.bodyRig.rotation.x) * Math.min(1, dt * 8);
 
-    const targetJaw = isChasing ? 0.45 : (aiState === 'INVESTIGATE' ? 0.25 : 0.1 + Math.sin(elapsedTime * 3) * 0.05);
-    monsterParts.jaw.rotation.x += (targetJaw - monsterParts.jaw.rotation.x) * Math.min(1, dt * 10);
+    if (monsterParts.jaw) {
+        const targetJaw = isChasing ? 0.45 : (aiState === 'INVESTIGATE' ? 0.25 : 0.1 + Math.sin(elapsedTime * 3) * 0.05);
+        monsterParts.jaw.rotation.x += (targetJaw - monsterParts.jaw.rotation.x) * Math.min(1, dt * 10);
+    }
 
     monsterParts.leftLeg.rotation.x = Math.sin(elapsedTime * animRate) * 0.58;
     monsterParts.rightLeg.rotation.x = -Math.sin(elapsedTime * animRate) * 0.58;
@@ -1659,6 +2261,7 @@ function updateMonsterAI(dt, distToPlayer, noiseRadius) {
 
 function update(dt) {
     elapsedTime += dt;
+    totalCampaignTime += dt;
     const mins = String(Math.floor(elapsedTime / 60)).padStart(2, '0');
     const secs = String(Math.floor(elapsedTime % 60)).padStart(2, '0');
     document.getElementById('timer-text').textContent = `${mins}:${secs}`;
@@ -1667,6 +2270,11 @@ function update(dt) {
     if (ambienceTimer <= 0) {
         playFacilityAmbience();
         ambienceTimer = 10 + Math.random() * 9;
+    }
+
+    // Мерцание секретной стены No-Clip на 1 уровне
+    if (noclipPortalMesh) {
+        noclipPortalMesh.material.emissiveIntensity = 0.2 + Math.abs(Math.sin(elapsedTime * 7)) * 0.45;
     }
 
     if (keys['ArrowLeft']) yaw += 2.2 * dt;
@@ -1680,13 +2288,11 @@ function update(dt) {
     const forwardX = -Math.sin(yaw), forwardZ = -Math.cos(yaw);
     const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
 
-    // Клавиатура
     if (keys['KeyW'] || keys['ArrowUp']) { moveX += forwardX; moveZ += forwardZ; }
     if (keys['KeyS'] || keys['ArrowDown']) { moveX -= forwardX; moveZ -= forwardZ; }
     if (keys['KeyA']) { moveX -= rightX; moveZ -= rightZ; }
     if (keys['KeyD']) { moveX += rightX; moveZ += rightZ; }
 
-    // Виртуальный тач-стик
     if (Math.hypot(joyVecX, joyVecY) > 0.12) {
         moveX += rightX * joyVecX + forwardX * (-joyVecY);
         moveZ += rightZ * joyVecX + forwardZ * (-joyVecY);
@@ -1708,6 +2314,14 @@ function update(dt) {
         const nz = (moveZ / len) * speed * dt;
         if (!isWallAt(playerPos.x + nx, playerPos.z)) playerPos.x += nx;
         if (!isWallAt(playerPos.x, playerPos.z + nz)) playerPos.z += nz;
+
+        // Проверка входа в секретную стену No-Clip ('N')
+        const pr = Math.round(playerPos.z / CELL);
+        const pc = Math.round(playerPos.x / CELL);
+        if (currentMap[pr] && currentMap[pr][pc] === 'N') {
+            enterBackroomsEasterEgg();
+            return;
+        }
 
         bobPhase += dt * (sprinting ? 14 : (isCrouching ? 6 : 9));
         stepTimer -= dt;
@@ -1734,7 +2348,7 @@ function update(dt) {
         playerGlow.intensity = 0.45;
     } else {
         flashlight.intensity = 0;
-        playerGlow.intensity = 0.22;
+        playerGlow.intensity = 0.25;
     }
 
     const distToPlayer = monsterPos.distanceTo(new THREE.Vector3(playerPos.x, 0, playerPos.z));
@@ -1766,8 +2380,8 @@ function update(dt) {
     if (dustSystem) dustSystem.rotation.y += dt * 0.015;
     emergencyLights.forEach(l => {
         const flicker = Math.sin(elapsedTime * 12 + l.seed) * Math.cos(elapsedTime * 19 + l.seed);
-        const on = flicker > -0.45;
-        l.pt.intensity = on ? 1.65 : 0.35;
+        const on = currentLevelCfg.isBackrooms ? (flicker > -0.82) : (flicker > -0.45);
+        l.pt.intensity = on ? (currentLevelCfg.isBackrooms ? 2.1 : 1.65) : 0.35;
         l.bulb.material.color.setHex(on ? l.colorHex : 0x22262c);
     });
 
@@ -1784,13 +2398,31 @@ function update(dt) {
         if (b.pos.distanceTo(playerPos) < 2.5) nearTarget = true;
     });
 
+    // ЗАВЕРШЕНИЕ УРОВНЯ
     if (exitUnlocked && exitDoor.pos.distanceTo(playerPos) < 2.6) {
         isPlaying = false;
         try { document.exitPointerLock(); } catch (e) {}
         document.getElementById('hud').style.display = 'none';
         document.getElementById('touch-controls').style.display = 'none';
-        document.getElementById('win-stats').textContent = `Сложность: ${diffCfg.name} | Время эвакуации: ${document.getElementById('timer-text').textContent}`;
-        document.getElementById('win-screen').style.display = 'flex';
+
+        if (currentLevelCfg.nextBriefing) {
+            // Переход к следующей главе сюжета
+            const br = currentLevelCfg.nextBriefing;
+            document.getElementById('story-chapter-tag').textContent = br.tag;
+            document.getElementById('story-title').textContent = br.title;
+            document.getElementById('story-body').innerHTML = br.text;
+            document.getElementById('story-screen').style.display = 'flex';
+        } else {
+            // Финал кампании или победа в Закулисье
+            const tMins = String(Math.floor(totalCampaignTime / 60)).padStart(2, '0');
+            const tSecs = String(Math.floor(totalCampaignTime % 60)).padStart(2, '0');
+            document.getElementById('win-title').textContent = currentLevelCfg.isBackrooms
+                ? 'ВЫ ВЫБРАЛИСЬ ИЗ ЗАКУЛИСЬЯ!'
+                : 'СЕКТОР-09 ЗАПЕЧАТАН. ВЫ ВЫЖИЛИ!';
+            document.getElementById('win-stats').textContent = `Сложность: ${diffCfg.name} | Общее время: ${tMins}:${tSecs}`;
+            document.getElementById('win-screen').style.display = 'flex';
+        }
+        return;
     }
 
     document.getElementById('crosshair').classList.toggle('near', nearTarget);
@@ -1806,20 +2438,28 @@ function interact() {
     for (const it of items) {
         if (!it.taken && it.pos.distanceTo(playerPos) < 2.8) {
             it.taken = true;
-            scene.remove(it.mesh, it.light);
+            levelGroup.remove(it.mesh, it.light);
             collected++;
             playPickup(true);
-            document.getElementById('obj-text').textContent =
-                collected < totalItems ? `Собрать ящики: ${collected} / ${totalItems}` : `БЕГИТЕ К ЗЕЛЁНОЙ ДВЕРИ ЛИФТА!`;
 
-            setMonsterEvolution(diffCfg.startEvolution + collected, true);
+            // Сюжетный лог при подборе
+            if (currentLevelCfg.storyLogs && currentLevelCfg.storyLogs[collected]) {
+                showStoryLog(currentLevelCfg.storyLogs[collected]);
+            }
+
+            document.getElementById('obj-text').textContent =
+                collected < totalItems
+                    ? `Собрать ${currentLevelCfg.itemName}: ${collected} / ${totalItems}`
+                    : currentLevelCfg.exitPrompt;
+
+            setMonsterEvolution(diffCfg.startEvolution + currentLevelCfg.evoOffset + collected, true);
 
             if (collected === 2) triggerHallucination();
             if (collected >= totalItems) {
                 exitUnlocked = true;
                 exitDoor.mesh.material.emissive.setHex(0x00ff66);
                 exitDoor.light.color.setHex(0x00ff66);
-                showAlert('ЛИФТ ЭВАКУАЦИИ ОТКРЫТ! БЕГИТЕ!');
+                showAlert(currentLevelCfg.exitAlert);
             }
             return;
         }
@@ -1827,7 +2467,7 @@ function interact() {
     for (const b of batteries) {
         if (!b.taken && b.pos.distanceTo(playerPos) < 2.5) {
             b.taken = true;
-            scene.remove(b.mesh, b.light);
+            levelGroup.remove(b.mesh, b.light);
             battery = Math.min(100, battery + 55);
             playPickup(false);
             showAlert('БАТАРЕЯ +55%');
@@ -1926,7 +2566,6 @@ function initTouchControls() {
     joyZone.addEventListener('touchend', endJoy);
     joyZone.addEventListener('touchcancel', endJoy);
 
-    // Зона обзора пальцем (правая часть экрана)
     lookZone.addEventListener('touchstart', e => {
         e.preventDefault();
         if (lookTouchId !== null) return;
@@ -1963,7 +2602,6 @@ function initTouchControls() {
     lookZone.addEventListener('touchend', endLook);
     lookZone.addEventListener('touchcancel', endLook);
 
-    // Сенсорные кнопки действий
     document.getElementById('t-use').addEventListener('touchstart', e => {
         e.preventDefault();
         if (isPlaying && !isPaused) interact();
@@ -2005,7 +2643,27 @@ function initTouchControls() {
     });
 }
 
-// ================= ВЫБОР СЛОЖНОСТИ И КЛАВИАТУРА/МЫШЬ =================
+// ================= НАВИГАЦИЯ ПО УРОВНЯМ И МЕНЮ =================
+function startGameAtLevel(lvlIdx) {
+    diffCfg = DIFFICULTIES[selectedDiffKey] || DIFFICULTIES.normal;
+    document.getElementById('diff-hud-label').textContent = diffCfg.name;
+
+    initAudio();
+    loadLevel(lvlIdx);
+
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('story-screen').style.display = 'none';
+    document.getElementById('death-screen').style.display = 'none';
+    document.getElementById('pause-screen').style.display = 'none';
+    document.getElementById('hud').style.display = 'block';
+
+    isPlaying = true;
+    isPaused = false;
+    applyTouchModeUI();
+    clock.getDelta();
+    requestLockSafe();
+}
+
 document.querySelectorAll('.diff-card').forEach(card => {
     card.addEventListener('click', () => {
         document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('active'));
@@ -2073,18 +2731,27 @@ document.addEventListener('pointerlockchange', () => {
     }
 });
 
+// Кнопки запуска глав и секретного уровня
 document.getElementById('start-btn').addEventListener('click', () => {
-    diffCfg = DIFFICULTIES[selectedDiffKey] || DIFFICULTIES.normal;
-    document.getElementById('diff-hud-label').textContent = diffCfg.name;
-    setMonsterEvolution(diffCfg.startEvolution, false);
+    totalCampaignTime = 0;
+    startGameAtLevel(0);
+});
 
-    initAudio();
-    document.getElementById('start-screen').style.display = 'none';
-    document.getElementById('hud').style.display = 'block';
-    isPlaying = true;
-    applyTouchModeUI();
-    clock.getDelta();
-    requestLockSafe();
+document.getElementById('secret-backrooms-btn').addEventListener('click', () => {
+    totalCampaignTime = 0;
+    startGameAtLevel(3); // Прямой вход в пасхалку Backrooms
+});
+
+document.getElementById('next-level-btn').addEventListener('click', () => {
+    startGameAtLevel(currentLevelIdx + 1);
+});
+
+document.getElementById('retry-level-btn').addEventListener('click', () => {
+    startGameAtLevel(currentLevelIdx);
+});
+
+document.getElementById('restart-level-btn').addEventListener('click', () => {
+    startGameAtLevel(currentLevelIdx);
 });
 
 document.getElementById('resume-btn').addEventListener('click', () => {
@@ -2096,6 +2763,7 @@ document.getElementById('resume-btn').addEventListener('click', () => {
 });
 
 initScene();
+loadLevel(0); // Предзагрузка фона для главного меню
 initTouchControls();
 animate();
 </script>
